@@ -1,0 +1,16 @@
+{
+  "plot_id": "SMP-1002", "plot_number": "17", "survey_number": null,
+  "subdivision_number": null, "zone": "commercial",
+  "area": { "value": 550, "unit": "sq_yd", "confidence": 0.9 },
+  "facing": "south", "north_direction_deg": 0,
+  "boundaries": [
+    { "id": "AB", "length": 50, "unit": "ft", "direction": "north", "confidence": 0.95, "adjacent": null },
+    { "id": "BC", "length": 90, "unit": "ft", "direction": "east", "confidence": 0.95, "adjacent": null },
+    { "id": "CD", "length": 60, "unit": "ft", "direction": "south", "confidence": 0.95, "adjacent": null },
+    { "id": "DA", "length": 90, "unit": "ft", "direction": "west", "confidence": 0.95, "adjacent": null }
+  ],
+  "angles_deg": null, "vertices": null, "geometry_mode": "representative",
+  "roads": [{ "side": "south", "width": 30, "unit": "ft", "name": null, "confidence": 0.9 }],
+  "source_type": "rough_sketch", "requires_review": [], "verification_state": "verified",
+  "style_version": "v1", "overall_confidence": 0.93
+}
