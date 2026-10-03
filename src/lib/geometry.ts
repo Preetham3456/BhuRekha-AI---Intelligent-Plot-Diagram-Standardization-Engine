@@ -28,6 +28,39 @@ export function polygonArea(v: Pt[]): number {
   return Math.abs(a) / 2;
 }
 
+// Three sides -> triangle. First side is the base on the bottom.
+export function solveTriangle(a: number, b: number, c: number):
+  { ok: true; vertices: Pt[] } | { ok: false; reason: string } {
+  // triangle rule: each side must be shorter than the other two added together
+  if (a + b <= c || a + c <= b || b + c <= a) {
+    return { ok: false, reason: "These three side lengths cannot form a triangle. Check the dimensions." };
+  }
+  const x = (a * a + c * c - b * b) / (2 * a);
+  const y = Math.sqrt(Math.max(c * c - x * x, 0));
+  return { ok: true, vertices: [{ x: 0, y: 0 }, { x: a, y: 0 }, { x, y }] };
+}
+
+function ccw(a: Pt, b: Pt, c: Pt): boolean {
+  return (c.y - a.y) * (b.x - a.x) > (b.y - a.y) * (c.x - a.x);
+}
+function segmentsCross(p1: Pt, p2: Pt, p3: Pt, p4: Pt): boolean {
+  return ccw(p1, p3, p4) !== ccw(p2, p3, p4) && ccw(p1, p2, p3) !== ccw(p1, p2, p4);
+}
+
+// True if any two sides of the shape cross each other (a "bow-tie").
+export function hasSelfIntersection(v: Pt[]): boolean {
+  const n = v.length;
+  if (n < 4) return false;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const adjacent = j === i + 1 || (i === 0 && j === n - 1);
+      if (adjacent) continue;
+      if (segmentsCross(v[i], v[(i + 1) % n], v[j], v[(j + 1) % n])) return true;
+    }
+  }
+  return false;
+}
+
 // Four sides, north and south assumed parallel.
 // N = north (top), S = south (bottom), W = west leg, E = east leg. All in feet.
 export function solveTrapezoid(N: number, S: number, W: number, E: number):
@@ -74,7 +107,25 @@ export function buildVertices(plot: PlotGeometry): BuildResult {
     };
   }
 
-  // Case 2: four sides given by direction (MVP)
+  // Case 2: three sides -> triangle (first listed side is the base)
+  if (plot.boundaries.length === 3) {
+    const bs3 = plot.boundaries;
+    if (bs3.some((b) => b.length === null)) {
+      return { ok: false, reason: "A boundary length is missing. Fill it in to draw the plot." };
+    }
+    const [a3, b3, c3] = bs3.map((b) => toFeet(b.length as number, b.unit));
+    const t = solveTriangle(a3, b3, c3);
+    if (!t.ok) return t;
+    return {
+      ok: true,
+      vertices: t.vertices,
+      mode: "exact", // three sides fully determine a triangle
+      edgeDirection: bs3.map((b) => b.direction),
+      edgeBoundary: bs3,
+    };
+  }
+
+  // Case 3: four sides given by direction (MVP)
   const byDir = (d: Dir) => plot.boundaries.find((b) => b.direction === d) ?? null;
   const north = byDir("north");
   const south = byDir("south");

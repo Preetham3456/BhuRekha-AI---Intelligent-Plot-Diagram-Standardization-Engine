@@ -59,7 +59,7 @@ describe("renderPlot", () => {
   });
 
   it("returns a clear error image when the shape cannot be drawn", () => {
-    const broken = { ...rect, boundaries: rect.boundaries.slice(0, 3) };
+    const broken = { ...rect, boundaries: rect.boundaries.slice(0, 2) };
     expect(renderPlot(broken, { mode: "thumbnail" })).toContain("CANNOT DRAW THIS PLOT YET");
   });
 });
