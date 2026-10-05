@@ -78,3 +78,24 @@ describe("example presets", () => {
     });
   }
 });
+
+describe("neighbours", () => {
+  it("copies neighbours onto the right side and leaves blanks as null", () => {
+    const plot = formToPlot({ ...DEFAULT_FORM, adjacent: { north: "", east: "Plot 43 ", south: "", west: "Plot 41" } });
+    const by = (id: string) => plot.boundaries.find((b) => b.id === id)!.adjacent;
+    expect(by("AB")).toBeNull();      // north
+    expect(by("BC")).toBe("Plot 43"); // east, trimmed
+    expect(by("CD")).toBeNull();      // south
+    expect(by("DA")).toBe("Plot 41"); // west
+  });
+
+  it("an empty form has no neighbours, so none are invented", () => {
+    expect(formToPlot(EMPTY_FORM).boundaries.every((b) => b.adjacent === null)).toBe(true);
+  });
+
+  it("neighbours work on a triangle too", () => {
+    const tri = PRESETS.find((p) => p.label === "Triangle")!.form;
+    const plot = formToPlot(tri);
+    expect(plot.boundaries.map((b) => b.adjacent)).toEqual([null, "Plot 22", "Open land"]);
+  });
+});

@@ -20,14 +20,18 @@ for (const name of names) {
     ? `<p style="color:#15803D"><b>No issues found</b></p>`
     : `<ul>` + issues.map((i) => `<li style="color:${COLOR[i.severity]}"><b>${i.severity.toUpperCase()}</b> ${esc(i.message)}</li>`).join("") + `</ul>`;
   cards += `<div class="card"><h3>${name}</h3>` +
-    `<img src="${name}-thumbnail.svg" alt="${name} thumbnail"/>` +
-    `<p><a href="${name}-detailed.svg" target="_blank">open detailed version</a></p>${list}</div>`;
+    `<div class="pair">` +
+    `<div class="thumb"><p class="cap">Thumbnail (listing card)</p><img src="${name}-thumbnail.svg" alt="${name} thumbnail"/></div>` +
+    `<div class="det"><p class="cap">Detailed (listing page)</p><a href="${name}-detailed.svg" target="_blank"><img src="${name}-detailed.svg" alt="${name} detailed"/></a></div>` +
+    `</div>${list}</div>`;
 }
 
 writeFileSync("output/index.html", `<!doctype html><html><head><meta charset="utf-8"><title>SellMyPlot diagrams</title>
 <style>body{font-family:Arial,sans-serif;background:#f3f4f6;margin:24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px}
+.pair{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;align-items:start}
+.cap{margin:0 0 6px;font-size:13px;color:#6B7280;font-weight:bold}
 img{width:100%;height:auto;border:1px solid #eee} li{margin-bottom:4px;font-size:14px}</style></head>
 <body><h1>SellMyPlot diagrams (Style V1)</h1><div class="grid">${cards}</div></body></html>`);
 

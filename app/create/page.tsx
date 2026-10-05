@@ -34,6 +34,8 @@ export default function CreatePage() {
     setForm((f) => ({ ...f, [key]: value }));
   const setRoad = (d: (typeof DIRS)[number], patch: Partial<FormState["roads"]["north"]>) =>
     setForm((f) => ({ ...f, roads: { ...f.roads, [d]: { ...f.roads[d], ...patch } } }));
+  const setAdj = (d: (typeof DIRS)[number], value: string) =>
+    setForm((f) => ({ ...f, adjacent: { ...f.adjacent, [d]: value } }));
 
   const plot = useMemo(() => formToPlot(form), [form]);
   const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
@@ -102,13 +104,21 @@ export default function CreatePage() {
             </div>
 
             <div>
-              <h2 className="mb-2 text-sm font-bold">Side lengths</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <h2 className="mb-1 text-sm font-bold">Sides</h2>
+              <p className="mb-2 text-xs text-gray-500">
+                The neighbour box is optional and appears in the detailed view only. Fill it in only if the
+                document or lister states it, for example Plot 41 or Open land.
+              </p>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3">
                 {lengthFields.map((f) => (
-                  <Field key={f.key} label={f.label}>
-                    <input className={INPUT} inputMode="decimal" placeholder="e.g. 60"
-                      value={form[f.key]} onChange={(e) => set(f.key, e.target.value)} />
-                  </Field>
+                  <div key={f.key} className="space-y-1.5">
+                    <Field label={f.label}>
+                      <input className={INPUT} inputMode="decimal" placeholder="e.g. 60"
+                        value={form[f.key]} onChange={(e) => set(f.key, e.target.value)} />
+                    </Field>
+                    <input className={INPUT} placeholder="Neighbour (optional)"
+                      value={form.adjacent[f.key]} onChange={(e) => setAdj(f.key, e.target.value)} />
+                  </div>
                 ))}
               </div>
             </div>
@@ -211,6 +221,11 @@ export default function CreatePage() {
                   </button>
                 </div>
               </div>
+              <p className="mb-2 text-xs text-gray-500">
+                {mode === "thumbnail"
+                  ? "Thumbnail: the simple card used on listings. Key dimensions only."
+                  : "Detailed: the full diagram for the listing page. Every dimension, corner letters, neighbours and plot details."}
+              </p>
               <div className="plotbox overflow-hidden rounded border border-gray-200"
                 dangerouslySetInnerHTML={{ __html: svg }} />
             </div>

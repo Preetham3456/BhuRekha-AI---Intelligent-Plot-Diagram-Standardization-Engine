@@ -1,4 +1,5 @@
 import type { PlotGeometry } from "./schema";
+import { areaToSqFt, sqFtToArea } from "./units";
 
 // Round to 2 decimals, avoid "-0", keep output stable.
 export function n(x: number): string {
@@ -26,6 +27,23 @@ export function areaLabel(area: PlotGeometry["area"]): string {
   if (area.value === null) return "AREA NOT VERIFIED";
   const v = Number.isInteger(area.value) ? String(area.value) : area.value.toFixed(2);
   return `${v} ${AREA_LABEL[area.unit] ?? ""}`.trim();
+}
+
+const withCommas = (x: number) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+// The same stated area expressed in other common units (for the detailed panel).
+export function areaConversionLines(area: PlotGeometry["area"]): string[] {
+  if (area.value === null) return [];
+  const sqft = areaToSqFt(area.value, area.unit);
+  const sameYd = area.unit === "sq_yd" || area.unit === "gaj";
+  const out: string[] = [];
+  if (area.unit !== "sq_ft") out.push(`${withCommas(sqft)} sq ft`);
+  if (!sameYd) out.push(`${Math.round(sqFtToArea(sqft, "sq_yd") * 10) / 10} sq yd`);
+  if (area.unit !== "acre") {
+    const ac = sqft / 43560;
+    out.push(`${ac >= 0.1 ? ac.toFixed(2) : ac.toFixed(3)} acre`);
+  }
+  return out;
 }
 
 export function escapeXml(s: string): string {

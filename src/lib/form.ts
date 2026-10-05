@@ -20,6 +20,8 @@ export type FormState = {
   facing: "" | Dir;
   zone: PlotGeometry["zone"];
   roads: Record<Dir, RoadForm>;
+  // Optional neighbour beyond each side, e.g. "Plot 41" or "Open land". Shown in the detailed view only.
+  adjacent: Record<Dir, string>;
 };
 
 const noRoads = (): Record<Dir, RoadForm> => ({
@@ -28,6 +30,8 @@ const noRoads = (): Record<Dir, RoadForm> => ({
   south: { on: false, width: "" },
   west: { on: false, width: "" },
 });
+
+const noAdjacent = (): Record<Dir, string> => ({ north: "", east: "", south: "", west: "" });
 
 export const EMPTY_FORM: FormState = {
   shape: "four",
@@ -40,8 +44,10 @@ export const EMPTY_FORM: FormState = {
   facing: "",
   zone: "unverified",
   roads: noRoads(),
+  adjacent: noAdjacent(),
 };
 
+// Example plots for demos. The numbers and neighbours are made-up sample data.
 export const PRESETS: { label: string; form: FormState }[] = [
   {
     label: "Rectangle",
@@ -51,6 +57,7 @@ export const PRESETS: { label: string; form: FormState }[] = [
       north: "60", south: "60", east: "90", west: "90",
       area: "600", facing: "south", zone: "residential",
       roads: { ...noRoads(), south: { on: true, width: "40" } },
+      adjacent: { ...noAdjacent(), north: "Open land", east: "Plot 43", west: "Plot 41" },
     },
   },
   {
@@ -61,6 +68,7 @@ export const PRESETS: { label: string; form: FormState }[] = [
       north: "50", south: "60", east: "90", west: "90",
       area: "550", facing: "south", zone: "commercial",
       roads: { ...noRoads(), south: { on: true, width: "30" } },
+      adjacent: { ...noAdjacent(), north: "Open land", east: "Plot 18", west: "Plot 16" },
     },
   },
   {
@@ -72,6 +80,7 @@ export const PRESETS: { label: string; form: FormState }[] = [
       south: "60", east: "50", west: "40",
       area: "110", facing: "south", zone: "industrial",
       roads: { ...noRoads(), south: { on: true, width: "30" } },
+      adjacent: { ...noAdjacent(), east: "Plot 22", west: "Open land" },
     },
   },
   {
@@ -82,6 +91,7 @@ export const PRESETS: { label: string; form: FormState }[] = [
       north: "50", south: "50", east: "80", west: "80",
       area: "444", facing: "south", zone: "unverified",
       roads: { ...noRoads(), south: { on: true, width: "40" }, east: { on: true, width: "30" } },
+      adjacent: { ...noAdjacent(), north: "Plot 9", west: "Plot 7" },
     },
   },
 ];
@@ -98,14 +108,18 @@ export function parseNum(s: string): number | null {
 
 export function formToPlot(f: FormState): PlotGeometry {
   const unit = f.lengthUnit;
-  const side = (id: string, text: string, direction: Dir) => ({
-    id,
-    length: parseNum(text),
-    unit,
-    direction,
-    confidence: parseNum(text) === null ? null : 1,
-    adjacent: null,
-  });
+  const side = (id: string, text: string, direction: Dir) => {
+    const length = parseNum(text);
+    const adj = f.adjacent[direction].trim();
+    return {
+      id,
+      length,
+      unit,
+      direction,
+      confidence: length === null ? null : 1,
+      adjacent: adj === "" ? null : adj,
+    };
+  };
 
   const boundaries =
     f.shape === "four"

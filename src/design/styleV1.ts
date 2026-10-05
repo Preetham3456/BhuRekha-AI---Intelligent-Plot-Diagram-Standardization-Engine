@@ -6,21 +6,30 @@ export const styleV1 = {
     detailed: { w: 1200, h: 900 },
   },
   layout: {
-    thumbnail: { marginX: 30, headerH: 64, footerH: 44 },
-    detailed: { marginX: 45, headerH: 96, footerH: 66 },
+    thumbnail: { marginX: 30, headerH: 70, footerH: 52, panelW: 0, panelGap: 0 },
+    detailed: { marginX: 45, headerH: 96, footerH: 66, panelW: 300, panelGap: 24 },
   },
   font: { family: "Inter, Arial, Helvetica, sans-serif" },
   fontSize: {
-    thumbnail: { dim: 17, area: 32, plotNo: 18, badge: 14, footer: 15, caption: 12, road: 15, adj: 13 },
-    detailed: { dim: 19, area: 40, plotNo: 22, badge: 17, footer: 18, caption: 14, road: 18, adj: 15 },
+    thumbnail: { dim: 22, area: 40, plotNo: 22, badge: 18, footer: 20, caption: 14, road: 20, adj: 13, corner: 13, panelLabel: 12, panelValue: 17 },
+    detailed: { dim: 19, area: 36, plotNo: 22, badge: 17, footer: 18, caption: 14, road: 18, adj: 15, corner: 13, panelLabel: 12, panelValue: 17 },
   },
   bg: "#FFFFFF",
   ink: "#1F2937",
   mutedInk: "#6B7280",
   line: { boundary: 3, dimension: 1, extension: 0.8 },
   fillOpacity: 0.12,
-  dim: { offset: 22, labelOffset: 14, pad: 52, extension: 6 },
-  road: { fill: "#E5E7EB", edge: "#9CA3AF", text: "#374151", gap: 56, thickness: 44 },
+  // thumbnail: just a label beside the side (no lines). detailed: full dimension lines.
+  dim: {
+    thumbnail: { line: false, offset: 0, labelOffset: 22, pad: 50, extension: 0 },
+    detailed: { line: true, offset: 22, labelOffset: 14, pad: 52, extension: 6 },
+  },
+  road: {
+    fill: "#E5E7EB", edge: "#9CA3AF", text: "#374151",
+    thumbnail: { gap: 40, thickness: 42 },
+    detailed: { gap: 56, thickness: 44 },
+  },
+  panel: { fill: "#F9FAFB", stroke: "#E5E7EB" },
   zones: {
     residential: { name: "RESIDENTIAL", hex: "#F59E0B" },
     commercial: { name: "COMMERCIAL", hex: "#2563EB" },
