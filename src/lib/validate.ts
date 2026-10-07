@@ -75,7 +75,12 @@ export function validatePlot(plot: PlotGeometry): Issue[] {
       if (mode === "exact") {
         add("AREA_MISMATCH", "error", "area", base + " Check the area and the side lengths.");
       } else {
-        add("AREA_MISMATCH", "warning", "area", base + " Angles are unknown, so the real shape may differ, but please double-check.");
+        add(
+          "AREA_MISMATCH", "warning", "area",
+          base + (plot.vertices
+            ? " The shape was reshaped by hand, so check the area, or reset the shape."
+            : " Angles are unknown, so the real shape may differ, but please double-check.")
+        );
       }
     } else if (diff > 0.05) {
       add("AREA_MISMATCH", "warning", "area", base);

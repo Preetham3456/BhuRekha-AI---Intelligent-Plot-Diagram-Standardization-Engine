@@ -5,6 +5,8 @@ import {
   type FormState, type Verification,
 } from "./form";
 import type { Issue } from "./validate";
+import { buildVertices, polygonArea, hasSelfIntersection } from "./geometry";
+import { sqFtToArea } from "./units";
 
 export type Level = "ok" | "review" | "must" | "missing" | "confirmed";
 
@@ -173,3 +175,13 @@ export function buildApprovedRecord(f: FormState, draft: FormState | null, appro
 
 export const sideKeys = (f: FormState) =>
   (f.shape === "three" ? (["south", "east", "west"] as const) : DIRS).map(sideKey);
+
+// The area of the shape as drawn, in the unit chosen for "Area". null if the shape cannot be drawn.
+// This is a calculated, approximate number. It is never written into the form unless the lister asks for it.
+export function measuredArea(f: FormState): { value: number; text: string } | null {
+  const g = buildVertices(formToPlot(f));
+  if (!g.ok || hasSelfIntersection(g.vertices)) return null;
+  const v = sqFtToArea(polygonArea(g.vertices), f.areaUnit);
+  const value = v >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
+  return value > 0 ? { value, text: String(value) } : null;
+}

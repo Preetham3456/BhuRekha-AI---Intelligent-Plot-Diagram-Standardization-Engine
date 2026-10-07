@@ -6,10 +6,11 @@ import { styleV1 } from "../../src/design/styleV1";
 import { renderPlot, type RenderMode } from "../../src/lib/render/renderPlot";
 import { validatePlot, type Severity } from "../../src/lib/validate";
 import {
-  DEFAULT_FORM, EMPTY_FORM, PRESETS, DIRS, formToPlot, editField, confirmField, setShape,
+  DEFAULT_FORM, EMPTY_FORM, PRESETS, DIRS, formToPlot, editField, confirmField, setShape, parseNum,
   withVertices, resetShape, sideKey, roadKey, type FormState, type Preset,
 } from "../../src/lib/form";
-import { reviewItems, blockers, verificationState, diffForms, buildApprovedRecord } from "../../src/lib/review";
+import { reviewItems, blockers, verificationState, diffForms, buildApprovedRecord, measuredArea } from "../../src/lib/review";
+import { AREA_WORD } from "../../src/lib/units";
 import { downloadSvg, downloadPng, downloadJson, safeName } from "../../src/lib/download";
 import PlotPreview from "./PlotPreview";
 import ReviewPanel from "./ReviewPanel";
@@ -72,6 +73,9 @@ export default function CreatePage() {
   const canApprove = !locked && block.items.length === 0 && block.errors.length === 0;
   const corrections = useMemo(() => (aiDraft ? diffForms(aiDraft, form) : []), [aiDraft, form]);
   const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
+  const measured = useMemo(() => measuredArea(form), [form]);
+  const typedArea = parseNum(form.area);
+  const areaDiffers = measured !== null && (typedArea === null || Math.abs(typedArea - measured.value) / measured.value > 0.01);
 
   const { w, h } = styleV1.canvas[mode];
   const baseName = `plot-${safeName(form.plotNumber || "draft")}`;
@@ -208,6 +212,21 @@ export default function CreatePage() {
                   </select>
                 </Field>
               </div>
+
+              {measured && (
+                <div className="-mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500" data-testid="measured-area">
+                  <span>
+                    The shape measures about <b>{measured.text} {AREA_WORD[form.areaUnit]}</b> (calculated from the sides).
+                  </span>
+                  {areaDiffers && (
+                    <button type="button"
+                      onClick={() => change("area", () => ({ area: measured.text }))}
+                      className="rounded border border-gray-300 bg-white px-2 py-0.5 font-semibold text-gray-700 hover:bg-gray-100">
+                      Use this area
+                    </button>
+                  )}
+                </div>
+              )}
 
               <div>
                 <h2 className="mb-2 text-sm font-bold">Roads</h2>
