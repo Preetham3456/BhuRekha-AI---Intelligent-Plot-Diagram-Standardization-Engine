@@ -90,7 +90,65 @@ function keyEdges(
   return set;
 }
 
-export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode }): string {
+export type Frame = { scale: number; ox: number; oy: number; minX: number; maxY: number };
+export type Layout =
+  | { ok: true; w: number; h: number; frame: Frame; points: P[]; g: Extract<BuildResult, { ok: true }> }
+  | { ok: false; w: number; h: number; reason: string };
+
+// Works out where every corner lands on the canvas.
+// Pass `frame` to keep the drawing still while a corner is being dragged
+// (otherwise the plot re-centres and re-scales after every small move).
+export function layoutPlot(plot: PlotGeometry, mode: RenderMode, frame?: Frame): Layout {
+  const { w, h } = S.canvas[mode];
+  const L = S.layout[mode];
+  const D = S.dim[mode];
+  const R = S.road[mode];
+
+  const g = buildVertices(plot);
+  if (!g.ok) return { ok: false, w, h, reason: g.reason };
+
+  const computeFrame = (): Frame => {
+    const roadFor = (d: Dir) => plot.roads.find((r) => r.side === d) ?? null;
+    const xs = g.vertices.map((v) => v.x);
+    const ys = g.vertices.map((v) => v.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const bw = Math.max(maxX - minX, 1e-6);
+    const bh = Math.max(maxY - minY, 1e-6);
+
+    // space reserved on each side (labels, roads, side panel)
+    const roadPad = R.gap + R.thickness + 10;
+    const padFor = (d: Dir) => (roadFor(d) ? roadPad : D.pad);
+    const sidePanel = L.panelW > 0 ? L.panelW + L.panelGap : 0;
+    const availW = w - 2 * L.marginX - sidePanel - padFor("west") - padFor("east");
+    const availH = h - L.headerH - L.footerH - padFor("north") - padFor("south");
+    const scale = Math.min(availW / bw, availH / bh);
+    return {
+      scale,
+      ox: L.marginX + padFor("west") + (availW - bw * scale) / 2,
+      oy: L.headerH + padFor("north") + (availH - bh * scale) / 2,
+      minX,
+      maxY,
+    };
+  };
+
+  const fr: Frame = frame ?? computeFrame();
+  const points: P[] = g.vertices.map((v) => ({
+    x: fr.ox + (v.x - fr.minX) * fr.scale,
+    y: fr.oy + (fr.maxY - v.y) * fr.scale,
+  }));
+  return { ok: true, w, h, frame: fr, points, g };
+}
+
+// Inverse of the drawing transform: canvas position -> feet (y up).
+export function screenToFeet(frame: Frame, vx: number, vy: number): P {
+  return {
+    x: frame.minX + (vx - frame.ox) / frame.scale,
+    y: frame.maxY - (vy - frame.oy) / frame.scale,
+  };
+}
+
+export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?: Frame }): string {
   const mode = opts.mode;
   const detailed = mode === "detailed";
   const { w, h } = S.canvas[mode];
@@ -99,40 +157,16 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode }): stri
   const D = S.dim[mode];
   const R = S.road[mode];
 
-  const g = buildVertices(plot);
-  if (!g.ok) return errorSvg(w, h, g.reason);
+  const lay = layoutPlot(plot, mode, opts.frame);
+  if (!lay.ok) return errorSvg(w, h, lay.reason);
+  const g = lay.g;
+  const P0 = lay.points;
+  const count = P0.length;
+  const plotWidthPx = Math.max(...P0.map((p) => p.x)) - Math.min(...P0.map((p) => p.x));
 
   const zone = S.zones[plot.zone];
   const roadFor = (d: Dir | null) => (d ? plot.roads.find((r) => r.side === d) ?? null : null);
   const keySet = detailed ? null : keyEdges(g, plot, (d) => roadFor(d) !== null);
-
-  // ---- 1. bounding box in feet ----
-  const xs = g.vertices.map((v) => v.x);
-  const ys = g.vertices.map((v) => v.y);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const bw = Math.max(maxX - minX, 1e-6);
-  const bh = Math.max(maxY - minY, 1e-6);
-
-  // ---- 2. space reserved on each side (labels, roads, side panel) ----
-  const roadPad = R.gap + R.thickness + 10;
-  const padFor = (d: Dir) => (roadFor(d) ? roadPad : D.pad);
-  const padL = padFor("west"), padR = padFor("east");
-  const padT = padFor("north"), padB = padFor("south");
-  const sidePanel = L.panelW > 0 ? L.panelW + L.panelGap : 0;
-
-  const availW = w - 2 * L.marginX - sidePanel - padL - padR;
-  const availH = h - L.headerH - L.footerH - padT - padB;
-  const scale = Math.min(availW / bw, availH / bh);
-  const ox = L.marginX + padL + (availW - bw * scale) / 2;
-  const oy = L.headerH + padT + (availH - bh * scale) / 2;
-
-  // ---- 3. feet -> screen points (y flipped) ----
-  const P0: P[] = g.vertices.map((v) => ({
-    x: ox + (v.x - minX) * scale,
-    y: oy + (maxY - v.y) * scale,
-  }));
-  const count = P0.length;
 
   let signed = 0;
   for (let i = 0; i < count; i++) {
@@ -202,7 +236,7 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode }): stri
   const cy = P0.reduce((s, p) => s + p.y, 0) / count;
   const showPlotNo = detailed && !!plot.plot_number;
   const areaText = areaLabel(plot.area);
-  const areaSize = fitSize(areaText, F.area, chordWidth(P0, cy, bw * scale) * 0.86);
+  const areaSize = fitSize(areaText, F.area, chordWidth(P0, cy, plotWidthPx) * 0.86);
   parts.push(text(cx, cy - (showPlotNo ? 10 : 0), areaText, areaSize, { weight: 800 }));
   if (showPlotNo) {
     parts.push(text(cx, cy + areaSize / 2 + 6, `PLOT ${plot.plot_number}`, F.plotNo, { weight: 600, fill: S.mutedInk }));
@@ -296,12 +330,14 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode }): stri
   const ax = w - L.marginX - 14;
   const ay = 12;
   const s = detailed ? 1.25 : 1;
+  const northDeg = plot.north_direction_deg ?? 0;
+  const spin = northDeg % 360 === 0 ? "" : ` transform="rotate(${n(northDeg)} 0 26)"`;
   parts.push(
-    `<g transform="translate(${n(ax)} ${n(ay)}) scale(${s})">` +
+    `<g transform="translate(${n(ax)} ${n(ay)}) scale(${s})"><g${spin}>` +
     `<text x="0" y="0" dy="0.35em" font-family="${S.font.family}" font-size="14" font-weight="700" fill="${S.ink}" text-anchor="middle">N</text>` +
     `<polygon points="0,12 -8,32 0,27 8,32" fill="${S.ink}"/>` +
     `<line x1="0" y1="27" x2="0" y2="46" stroke="${S.ink}" stroke-width="2"/>` +
-    `</g>`
+    `</g></g>`
   );
 
   // ---- 10. footer: facing (left); thumbnail also keeps a short honesty note (right) ----

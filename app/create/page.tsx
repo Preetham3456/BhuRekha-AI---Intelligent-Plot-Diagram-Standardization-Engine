@@ -1,21 +1,33 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { styleV1 } from "../../src/design/styleV1";
 import { renderPlot, type RenderMode } from "../../src/lib/render/renderPlot";
-import { validatePlot, hasErrors, type Severity } from "../../src/lib/validate";
+import { validatePlot, type Severity } from "../../src/lib/validate";
 import {
-  DEFAULT_FORM, EMPTY_FORM, PRESETS, DIRS, formToPlot, type FormState,
+  DEFAULT_FORM, EMPTY_FORM, PRESETS, DIRS, formToPlot, editField, confirmField, setShape,
+  withVertices, resetShape, sideKey, roadKey, type FormState, type Preset,
 } from "../../src/lib/form";
-import { downloadSvg, downloadPng, safeName } from "../../src/lib/download";
+import { reviewItems, blockers, verificationState, diffForms, buildApprovedRecord } from "../../src/lib/review";
+import { downloadSvg, downloadPng, downloadJson, safeName } from "../../src/lib/download";
+import PlotPreview from "./PlotPreview";
+import ReviewPanel from "./ReviewPanel";
 
-const INPUT = "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900";
+type Dir = (typeof DIRS)[number];
+
+const INPUT = "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-500";
 const SEV_STYLE: Record<Severity, string> = {
   error: "border-red-300 bg-red-50 text-red-800",
   warning: "border-amber-300 bg-amber-50 text-amber-900",
   info: "border-gray-200 bg-gray-50 text-gray-600",
 };
+const STATE_BADGE = {
+  verified: "bg-green-100 text-green-800",
+  needs_review: "bg-amber-100 text-amber-900",
+  unverified: "bg-gray-200 text-gray-700",
+} as const;
+const STATE_TEXT = { verified: "Verified", needs_review: "Needs review", unverified: "Not verified" } as const;
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -29,24 +41,44 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export default function CreatePage() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [mode, setMode] = useState<RenderMode>("thumbnail");
+  const [aiDraft, setAiDraft] = useState<FormState | null>(null); // the (simulated) AI draft, kept to log corrections
+  const [approvedAt, setApprovedAt] = useState<string | null>(null);
+  const [source, setSource] = useState<{ url: string; name: string } | null>(null);
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
-    setForm((f) => ({ ...f, [key]: value }));
-  const setRoad = (d: (typeof DIRS)[number], patch: Partial<FormState["roads"]["north"]>) =>
-    setForm((f) => ({ ...f, roads: { ...f.roads, [d]: { ...f.roads[d], ...patch } } }));
-  const setAdj = (d: (typeof DIRS)[number], value: string) =>
+  useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
+
+  const locked = approvedAt !== null;
+
+  // ---- editing helpers: any edit also counts as "the lister looked at this field" ----
+  const change = (key: string, fn: (f: FormState) => Partial<FormState>) =>
+    setForm((f) => editField(f, key, fn(f)));
+  const setRoad = (d: Dir, patch: Partial<FormState["roads"]["north"]>) =>
+    change(roadKey(d), (f) => ({ roads: { ...f.roads, [d]: { ...f.roads[d], ...patch } } }));
+  const setAdj = (d: Dir, value: string) =>
     setForm((f) => ({ ...f, adjacent: { ...f.adjacent, [d]: value } }));
 
-  const plot = useMemo(() => formToPlot(form), [form]);
-  const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
+  const loadPreset = (p: Preset) => {
+    setForm(p.form);
+    setAiDraft(p.ai ? p.form : null);
+    setApprovedAt(null);
+  };
+
+  // ---- everything below is calculated from the form ----
+  const items = useMemo(() => reviewItems(form), [form]);
+  const state = verificationState(items, locked);
+  const plot = useMemo(() => formToPlot(form, state), [form, state]);
   const issues = useMemo(() => validatePlot(plot), [plot]);
-  const blocked = hasErrors(issues);
+  const block = blockers(items, issues);
+  const canApprove = !locked && block.items.length === 0 && block.errors.length === 0;
+  const corrections = useMemo(() => (aiDraft ? diffForms(aiDraft, form) : []), [aiDraft, form]);
+  const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
 
   const { w, h } = styleV1.canvas[mode];
-  const baseName = `plot-${safeName(form.plotNumber || "draft")}-${mode}`;
+  const baseName = `plot-${safeName(form.plotNumber || "draft")}`;
   const three = form.shape === "three";
+  const adjusted = form.vertices !== null;
 
-  const lengthFields: { key: "north" | "south" | "east" | "west"; label: string }[] = three
+  const lengthFields: { key: Dir; label: string }[] = three
     ? [
         { key: "south", label: "Base (south side)" },
         { key: "east", label: "Right side (east)" },
@@ -59,10 +91,21 @@ export default function CreatePage() {
         { key: "west", label: "West side" },
       ];
 
+  // after dragging, the boxes show the lengths measured from the drawing
+  const shownLength = (d: Dir) => {
+    if (!adjusted) return form[d];
+    const b = plot.boundaries.find((x) => x.direction === d);
+    return b && b.length !== null ? String(b.length) : "";
+  };
+
+  const approve = () => setApprovedAt(new Date().toISOString());
+  const exportApproved = () => {
+    if (!approvedAt) return;
+    downloadJson(buildApprovedRecord(form, aiDraft, approvedAt), `${baseName}-approved.json`);
+  };
+
   return (
     <main className="min-h-screen bg-gray-50 p-4 text-gray-900 md:p-6">
-      <style>{`.plotbox svg{width:100%;height:auto;display:block}`}</style>
-
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-bold">Create plot diagram</h1>
@@ -71,13 +114,20 @@ export default function CreatePage() {
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="text-sm text-gray-500">Examples:</span>
-          {PRESETS.map((p) => (
-            <button key={p.label} onClick={() => setForm(p.form)}
+          {PRESETS.filter((p) => !p.ai).map((p) => (
+            <button key={p.label} onClick={() => loadPreset(p)}
               className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm hover:bg-gray-100">
               {p.label}
             </button>
           ))}
-          <button onClick={() => setForm(EMPTY_FORM)}
+          {PRESETS.filter((p) => p.ai).map((p) => (
+            <button key={p.label} onClick={() => loadPreset(p)}
+              title="A simulated AI result with some uncertain values, to practise the review step"
+              className="rounded-full border border-amber-400 bg-amber-50 px-3 py-1 text-sm hover:bg-amber-100">
+              {p.label} (simulated)
+            </button>
+          ))}
+          <button onClick={() => { setForm(EMPTY_FORM); setAiDraft(null); setApprovedAt(null); }}
             className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm text-gray-500 hover:bg-gray-100">
             Clear all
           </button>
@@ -85,137 +135,179 @@ export default function CreatePage() {
 
         <div className="grid gap-6 md:grid-cols-2">
           {/* ---------------- FORM ---------------- */}
-          <section className="space-y-5 rounded-xl border border-gray-200 bg-white p-4">
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Shape">
-                <select className={INPUT} value={form.shape}
-                  onChange={(e) => set("shape", e.target.value as FormState["shape"])}>
-                  <option value="four">Four sides</option>
-                  <option value="three">Triangle (three sides)</option>
-                </select>
-              </Field>
-              <Field label="Length unit">
-                <select className={INPUT} value={form.lengthUnit}
-                  onChange={(e) => set("lengthUnit", e.target.value as FormState["lengthUnit"])}>
-                  <option value="ft">Feet</option>
-                  <option value="m">Metres</option>
-                </select>
-              </Field>
-            </div>
+          <section className="rounded-xl border border-gray-200 bg-white p-4">
+            <fieldset disabled={locked} className="min-w-0 space-y-5">
+              {locked && (
+                <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800">
+                  This diagram is approved and locked. Use &quot;Edit again&quot; to change it.
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Shape">
+                  <select className={INPUT} value={form.shape}
+                    onChange={(e) => setForm((f) => setShape(f, e.target.value as FormState["shape"]))}>
+                    <option value="four">Four sides</option>
+                    <option value="three">Triangle (three sides)</option>
+                  </select>
+                </Field>
+                <Field label="Length unit">
+                  <select className={INPUT} value={form.lengthUnit}
+                    onChange={(e) => setForm((f) => ({ ...f, lengthUnit: e.target.value as FormState["lengthUnit"] }))}>
+                    <option value="ft">Feet</option>
+                    <option value="m">Metres</option>
+                  </select>
+                </Field>
+              </div>
 
-            <div>
-              <h2 className="mb-1 text-sm font-bold">Sides</h2>
-              <p className="mb-2 text-xs text-gray-500">
-                The neighbour box is optional and appears in the detailed view only. Fill it in only if the
-                document or lister states it, for example Plot 41 or Open land.
-              </p>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-3">
-                {lengthFields.map((f) => (
-                  <div key={f.key} className="space-y-1.5">
-                    <Field label={f.label}>
-                      <input className={INPUT} inputMode="decimal" placeholder="e.g. 60"
-                        value={form[f.key]} onChange={(e) => set(f.key, e.target.value)} />
-                    </Field>
-                    <input className={INPUT} placeholder="Neighbour (optional)"
-                      value={form.adjacent[f.key]} onChange={(e) => setAdj(f.key, e.target.value)} />
+              <div>
+                <h2 className="mb-1 text-sm font-bold">Sides</h2>
+                <p className="mb-2 text-xs text-gray-500">
+                  The neighbour box is optional and appears in the detailed view only. Fill it in only if the
+                  document or lister states it, for example Plot 41 or Open land.
+                </p>
+                {adjusted && (
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <span>Shape adjusted by dragging corners. Side lengths below are measured from the drawing.</span>
+                    <button onClick={() => setForm((f) => resetShape(f))}
+                      className="rounded border border-amber-400 bg-white px-2 py-1 font-semibold hover:bg-amber-100">
+                      Reset shape
+                    </button>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Area">
-                <input className={INPUT} inputMode="decimal" placeholder="e.g. 600"
-                  value={form.area} onChange={(e) => set("area", e.target.value)} />
-              </Field>
-              <Field label="Area unit">
-                <select className={INPUT} value={form.areaUnit}
-                  onChange={(e) => set("areaUnit", e.target.value as FormState["areaUnit"])}>
-                  <option value="sq_yd">Sq yd</option>
-                  <option value="gaj">Gaj</option>
-                  <option value="sq_ft">Sq ft</option>
-                  <option value="sq_m">Sq m</option>
-                  <option value="acre">Acre</option>
-                  <option value="guntha">Guntha</option>
-                  <option value="cent">Cent</option>
-                </select>
-              </Field>
-            </div>
-
-            <div>
-              <h2 className="mb-2 text-sm font-bold">Roads</h2>
-              <div className="space-y-2">
-                {DIRS.map((d) => {
-                  const disabled = three && d === "north";
-                  return (
-                    <div key={d} className="flex items-center gap-3">
-                      <label className="flex w-28 items-center gap-2 text-sm capitalize">
-                        <input type="checkbox" disabled={disabled} checked={form.roads[d].on && !disabled}
-                          onChange={(e) => setRoad(d, { on: e.target.checked })} />
-                        {d} road
-                      </label>
-                      <input className={INPUT + " max-w-32"} inputMode="decimal" placeholder="width"
-                        disabled={disabled || !form.roads[d].on}
-                        value={form.roads[d].width} onChange={(e) => setRoad(d, { width: e.target.value })} />
-                      <span className="text-sm text-gray-500">{form.lengthUnit}</span>
+                )}
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+                  {lengthFields.map((f) => (
+                    <div key={f.key} className="space-y-1.5">
+                      <Field label={f.label}>
+                        <input className={INPUT} inputMode="decimal" placeholder="e.g. 60"
+                          disabled={adjusted}
+                          value={shownLength(f.key)}
+                          onChange={(e) => change(sideKey(f.key), () => ({ [f.key]: e.target.value }))} />
+                      </Field>
+                      <input className={INPUT} placeholder="Neighbour (optional)"
+                        value={form.adjacent[f.key]} onChange={(e) => setAdj(f.key, e.target.value)} />
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Facing">
-                <select className={INPUT} value={form.facing}
-                  onChange={(e) => set("facing", e.target.value as FormState["facing"])}>
-                  <option value="">Not specified</option>
-                  <option value="north">North</option>
-                  <option value="south">South</option>
-                  <option value="east">East</option>
-                  <option value="west">West</option>
-                </select>
-              </Field>
-              <Field label="Zone">
-                <select className={INPUT} value={form.zone}
-                  onChange={(e) => set("zone", e.target.value as FormState["zone"])}>
-                  {Object.entries(styleV1.zones).map(([key, z]) => (
-                    <option key={key} value={key}>{z.name}</option>
                   ))}
-                </select>
-              </Field>
-              <Field label="Plot number">
-                <input className={INPUT} value={form.plotNumber} onChange={(e) => set("plotNumber", e.target.value)} />
-              </Field>
-              <Field label="Survey number">
-                <input className={INPUT} value={form.surveyNumber} onChange={(e) => set("surveyNumber", e.target.value)} />
-              </Field>
-            </div>
-            <p className="text-xs text-gray-500">
-              Only the zone you choose is used. If it is not known, leave it as ZONE UNVERIFIED. Never guess it.
-            </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Area">
+                  <input className={INPUT} inputMode="decimal" placeholder="e.g. 600"
+                    value={form.area} onChange={(e) => change("area", () => ({ area: e.target.value }))} />
+                </Field>
+                <Field label="Area unit">
+                  <select className={INPUT} value={form.areaUnit}
+                    onChange={(e) => change("area", () => ({ areaUnit: e.target.value as FormState["areaUnit"] }))}>
+                    <option value="sq_yd">Sq yd</option>
+                    <option value="gaj">Gaj</option>
+                    <option value="sq_ft">Sq ft</option>
+                    <option value="sq_m">Sq m</option>
+                    <option value="acre">Acre</option>
+                    <option value="guntha">Guntha</option>
+                    <option value="cent">Cent</option>
+                  </select>
+                </Field>
+              </div>
+
+              <div>
+                <h2 className="mb-2 text-sm font-bold">Roads</h2>
+                <div className="space-y-2">
+                  {DIRS.map((d) => {
+                    const disabled = three && d === "north";
+                    return (
+                      <div key={d} className="flex items-center gap-3">
+                        <label className="flex w-28 items-center gap-2 text-sm capitalize">
+                          <input type="checkbox" disabled={disabled} checked={form.roads[d].on && !disabled}
+                            onChange={(e) => setRoad(d, { on: e.target.checked })} />
+                          {d} road
+                        </label>
+                        <input className={INPUT + " max-w-32"} inputMode="decimal" placeholder="width"
+                          disabled={disabled || !form.roads[d].on}
+                          value={form.roads[d].width} onChange={(e) => setRoad(d, { width: e.target.value })} />
+                        <span className="text-sm text-gray-500">{form.lengthUnit}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Facing">
+                  <select className={INPUT} value={form.facing}
+                    onChange={(e) => change("facing", () => ({ facing: e.target.value as FormState["facing"] }))}>
+                    <option value="">Not specified</option>
+                    <option value="north">North</option>
+                    <option value="south">South</option>
+                    <option value="east">East</option>
+                    <option value="west">West</option>
+                  </select>
+                </Field>
+                <Field label="Zone">
+                  <select className={INPUT} value={form.zone}
+                    onChange={(e) => change("zone", () => ({ zone: e.target.value as FormState["zone"] }))}>
+                    {Object.entries(styleV1.zones).map(([key, z]) => (
+                      <option key={key} value={key}>{z.name}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Plot number">
+                  <input className={INPUT} value={form.plotNumber}
+                    onChange={(e) => change("plot_number", () => ({ plotNumber: e.target.value }))} />
+                </Field>
+                <Field label="Survey number">
+                  <input className={INPUT} value={form.surveyNumber}
+                    onChange={(e) => change("survey_number", () => ({ surveyNumber: e.target.value }))} />
+                </Field>
+              </div>
+              <p className="text-xs text-gray-500">
+                Only the zone you choose is used. If it is not known, leave it as ZONE UNVERIFIED. Never guess it.
+              </p>
+
+              <div>
+                <Field label="North direction on the drawing (degrees)">
+                  <div className="flex items-center gap-3">
+                    <input type="range" min={0} max={359} className="flex-1"
+                      aria-label="North direction slider"
+                      value={Number(form.northDeg) || 0}
+                      onChange={(e) => setForm((f) => ({ ...f, northDeg: e.target.value }))} />
+                    <input className={INPUT + " max-w-24"} inputMode="decimal" aria-label="North direction degrees"
+                      value={form.northDeg}
+                      onChange={(e) => setForm((f) => ({ ...f, northDeg: e.target.value }))} />
+                  </div>
+                </Field>
+                <p className="mt-1 text-xs text-gray-500">
+                  0 means north points up the page. Turn it if the sketch shows north rotated.
+                </p>
+              </div>
+            </fieldset>
           </section>
 
-          {/* ---------------- PREVIEW ---------------- */}
+          {/* ---------------- RIGHT SIDE ---------------- */}
           <section className="space-y-4">
             <div className="rounded-xl border border-gray-200 bg-white p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex overflow-hidden rounded-lg border border-gray-300">
-                  {(["thumbnail", "detailed"] as const).map((m) => (
-                    <button key={m} onClick={() => setMode(m)}
-                      className={"px-3 py-1.5 text-sm capitalize " +
-                        (mode === m ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-100")}>
-                      {m}
-                    </button>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex overflow-hidden rounded-lg border border-gray-300">
+                    {(["thumbnail", "detailed"] as const).map((m) => (
+                      <button key={m} onClick={() => setMode(m)}
+                        className={"px-3 py-1.5 text-sm capitalize " +
+                          (mode === m ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-100")}>
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                  <span data-testid="state-badge" className={"rounded-full px-2.5 py-1 text-xs font-semibold " + STATE_BADGE[state]}>
+                    {STATE_TEXT[state]}
+                  </span>
                 </div>
                 <div className="flex gap-2">
-                  <button disabled={blocked} onClick={() => downloadSvg(svg, baseName + ".svg")}
-                    title={blocked ? "Fix the errors first" : "Download SVG"}
+                  <button disabled={!locked} onClick={() => downloadSvg(svg, `${baseName}-${mode}.svg`)}
+                    title={locked ? "Download SVG" : "Approve the diagram first"}
                     className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
                     Download SVG
                   </button>
-                  <button disabled={blocked} onClick={() => downloadPng(svg, w, h, baseName + ".png")}
-                    title={blocked ? "Fix the errors first" : "Download PNG"}
+                  <button disabled={!locked} onClick={() => downloadPng(svg, w, h, `${baseName}-${mode}.png`)}
+                    title={locked ? "Download PNG" : "Approve the diagram first"}
                     className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
                     Download PNG
                   </button>
@@ -225,10 +317,58 @@ export default function CreatePage() {
                 {mode === "thumbnail"
                   ? "Thumbnail: the simple card used on listings. Key dimensions only."
                   : "Detailed: the full diagram for the listing page. Every dimension, corner letters, neighbours and plot details."}
+                {!locked && " Drag the orange dots to reshape the plot."}
               </p>
-              <div className="plotbox overflow-hidden rounded border border-gray-200"
-                dangerouslySetInnerHTML={{ __html: svg }} />
+              <PlotPreview plot={plot} mode={mode} editable={!locked}
+                onVertices={(v) => setForm((f) => withVertices(f, v))} />
             </div>
+
+            {/* approve bar */}
+            <div className={"rounded-xl border p-4 " + (locked ? "border-green-300 bg-green-50" : "border-gray-200 bg-white")}>
+              {locked ? (
+                <div className="space-y-2">
+                  <p className="text-sm font-bold text-green-800">Approved and locked</p>
+                  <p className="text-xs text-green-800">
+                    Approved {new Date(approvedAt).toLocaleString()}. Downloads are now available.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={exportApproved}
+                      className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-700">
+                      Download approved data (JSON)
+                    </button>
+                    <button onClick={() => setApprovedAt(null)}
+                      className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-100">
+                      Edit again
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button onClick={approve} disabled={!canApprove}
+                      className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500">
+                      Approve diagram
+                    </button>
+                    <span className="text-xs text-gray-500">
+                      {canApprove ? "Everything checks out. Approving locks the data and unlocks downloads." : "Fix these before approving:"}
+                    </span>
+                  </div>
+                  {!canApprove && (
+                    <ul className="list-disc space-y-0.5 pl-5 text-xs text-gray-700" data-testid="blockers">
+                      {block.errors.map((e, i) => <li key={"e" + i}>{e.message}</li>)}
+                      {block.items.map((it) => (
+                        <li key={it.key}>
+                          {it.label}: {it.level === "missing" ? "enter a value" : "confirm it or correct it"}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <ReviewPanel items={items} locked={locked}
+              onConfirm={(key) => setForm((f) => confirmField(f, key))} />
 
             <div className="rounded-xl border border-gray-200 bg-white p-4">
               <h2 className="mb-2 text-sm font-bold">Checks</h2>
@@ -243,6 +383,48 @@ export default function CreatePage() {
                     </li>
                   ))}
                 </ul>
+              )}
+            </div>
+
+            {aiDraft && (
+              <div className="rounded-xl border border-gray-200 bg-white p-4">
+                <h2 className="mb-1 text-sm font-bold">Changes from the AI draft</h2>
+                <p className="mb-2 text-xs text-gray-500">
+                  Every correction is recorded. Later these become training and evaluation data.
+                </p>
+                {corrections.length === 0 ? (
+                  <p className="text-sm text-gray-500" data-testid="no-corrections">No changes yet.</p>
+                ) : (
+                  <ul className="space-y-1 text-sm" data-testid="corrections">
+                    {corrections.map((c) => (
+                      <li key={c.field}>
+                        <span className="font-semibold">{c.label}:</span>{" "}
+                        <span className="text-red-700 line-through">{c.aiValue}</span>{" "}
+                        <span aria-hidden>&rarr;</span>{" "}
+                        <span className="font-semibold text-green-700">{c.correctedValue}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            <div className="rounded-xl border border-gray-200 bg-white p-4">
+              <h2 className="mb-1 text-sm font-bold">Original document (optional)</h2>
+              <p className="mb-2 text-xs text-gray-500">
+                Keep the original sketch beside the values while you review. It is only shown here and is not uploaded anywhere.
+              </p>
+              <input type="file" accept="image/*" aria-label="Upload original image"
+                className="mb-2 block text-sm"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  setSource(file ? { url: URL.createObjectURL(file), name: file.name } : null);
+                }} />
+              {source && (
+                <div className="max-h-80 overflow-auto rounded border border-gray-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={source.url} alt={`Original document: ${source.name}`} className="w-full" />
+                </div>
               )}
             </div>
           </section>

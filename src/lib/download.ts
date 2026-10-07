@@ -38,3 +38,7 @@ export function downloadPng(svg: string, w: number, h: number, filename: string,
   };
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sized);
 }
+
+export function downloadJson(data: unknown, filename: string) {
+  saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" }), filename);
+}
