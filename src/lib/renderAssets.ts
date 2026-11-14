@@ -1,0 +1,50 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { Resvg } from "@resvg/resvg-js";
+import { renderPlot } from "./render/renderPlot";
+import { styleV1 } from "../design/styleV1";
+import type { PlotGeometry } from "./schema";
+
+const MODES = ["thumbnail", "detailed"] as const;
+
+export async function renderAndStore(
+  client: SupabaseClient,
+  plotId: string,
+  plot: PlotGeometry,
+  version: number
+) {
+  const svgs: Record<string, string> = {};
+  const urls: Record<string, string> = {};
+
+  for (const mode of MODES) {
+    const svg = renderPlot(plot, { mode });
+    svgs[mode] = svg;
+
+    const png = new Resvg(svg, {
+      fitTo: { mode: "width", value: styleV1.canvas[mode].w },
+      font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
+    })
+      .render()
+      .asPng();
+
+    const base = `${plotId}/v${version}/${mode}`;
+    const files = [
+      { path: `${base}.svg`, body: Buffer.from(svg), type: "image/svg+xml" },
+      { path: `${base}.png`, body: Buffer.from(png), type: "image/png" },
+    ];
+    for (const f of files) {
+      const { error } = await client.storage
+        .from("renders")
+        .upload(f.path, f.body, { contentType: f.type, upsert: false });
+      if (error) throw new Error(`Upload ${f.path}: ${error.message}`);
+    }
+    urls[mode] = client.storage.from("renders").getPublicUrl(`${base}.png`).data.publicUrl;
+  }
+
+  const { error } = await client
+    .from("plots")
+    .update({ svg_thumbnail: svgs.thumbnail, svg_detailed: svgs.detailed, updated_at: new Date().toISOString() })
+    .eq("id", plotId);
+  if (error) throw new Error(error.message);
+
+  return { thumbnailPng: urls.thumbnail, detailedPng: urls.detailed };
+}

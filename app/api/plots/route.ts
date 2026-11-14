@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "../../../src/lib/db";
 import { PlotGeometry } from "../../../src/lib/schema";
 import { savePlot } from "../../../src/lib/savePlot";
+import { renderAndStore } from "../../../src/lib/renderAssets";
 
 export async function POST(req: Request) {
   let body: any;
@@ -11,7 +12,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, message: "Invalid JSON" }, { status: 400 });
   }
 
-  // Re-check on the server: never trust the browser.
   const parsed = PlotGeometry.safeParse(body?.plot);
   if (!parsed.success) {
     return NextResponse.json({ ok: false, message: "Plot data is invalid" }, { status: 400 });
@@ -29,7 +29,16 @@ export async function POST(req: Request) {
       model: body.model,
       promptVersion: body.promptVersion,
     });
-    return NextResponse.json({ ok: true, id });
+
+    // The verified data is already safe. A drawing failure must not undo it.
+    let render = null;
+    let renderError: string | null = null;
+    try {
+      render = await renderAndStore(supabase, id, parsed.data, 1);
+    } catch (e) {
+      renderError = String(e);
+    }
+    return NextResponse.json({ ok: true, id, render, renderError });
   } catch (e) {
     return NextResponse.json({ ok: false, message: String(e) }, { status: 500 });
   }

@@ -11,6 +11,7 @@
     "diagrams": "tsx scripts/generate.ts"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.119.0",
     "next": "16.3.8",
     "react": "19.2.8",
