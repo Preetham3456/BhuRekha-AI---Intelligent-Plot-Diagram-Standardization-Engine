@@ -17,6 +17,12 @@ import ReviewPanel from "./ReviewPanel";
 
 type Dir = (typeof DIRS)[number];
 
+type SaveState =
+  | { status: "idle" }
+  | { status: "saving" }
+  | { status: "saved"; id: string; version?: number; thumb?: string; renderError?: string | null }
+  | { status: "error"; message: string };
+
 const INPUT = "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-500";
 const SEV_STYLE: Record<Severity, string> = {
   error: "border-red-300 bg-red-50 text-red-800",
@@ -45,12 +51,8 @@ export default function CreatePage() {
   const [aiDraft, setAiDraft] = useState<FormState | null>(null); // the (simulated) AI draft, kept to log corrections
   const [approvedAt, setApprovedAt] = useState<string | null>(null);
   const [source, setSource] = useState<{ url: string; name: string } | null>(null);
-  type SaveState =
-  | { status: "idle" }
-  | { status: "saving" }
-  | { status: "saved"; id: string; thumb?: string; renderError?: string | null }
-  | { status: "error"; message: string };
   const [save, setSave] = useState<SaveState>({ status: "idle" });
+  const [plotId, setPlotId] = useState<string | null>(null); // set after the first save; re-approval adds a version to it
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
 
@@ -68,6 +70,16 @@ export default function CreatePage() {
     setForm(p.form);
     setAiDraft(p.ai ? p.form : null);
     setApprovedAt(null);
+    setPlotId(null);
+    setSave({ status: "idle" });
+  };
+
+  const clearAll = () => {
+    setForm(EMPTY_FORM);
+    setAiDraft(null);
+    setApprovedAt(null);
+    setPlotId(null);
+    setSave({ status: "idle" });
   };
 
   // ---- everything below is calculated from the form ----
@@ -109,34 +121,43 @@ export default function CreatePage() {
   };
 
   const saveRecord = async (at: string) => {
-  setSave({ status: "saving" });
-  try {
-    const rec = buildApprovedRecord(form, aiDraft, at);
-    const res = await fetch("/api/plots", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        plot: rec.plot,
-        corrections: rec.corrections,
-        source: rec.source,
-        rawExtraction: aiDraft ?? undefined,
-        model: aiDraft ? "simulated-preset" : undefined,
-        promptVersion: aiDraft ? "none" : undefined,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.message ?? "Save failed");
-    setSave({ status: "saved", id: data.id, thumb: data.render?.thumbnailPng, renderError: data.renderError });
-  } catch (e) {
-    setSave({ status: "error", message: e instanceof Error ? e.message : String(e) });
-  }
-};
+    setSave({ status: "saving" });
+    try {
+      const rec = buildApprovedRecord(form, aiDraft, at);
+      const res = await fetch("/api/plots", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plot: rec.plot,
+          plotId: plotId ?? undefined,
+          corrections: rec.corrections,
+          source: rec.source,
+          rawExtraction: aiDraft ?? undefined,
+          model: aiDraft ? "simulated-preset" : undefined,
+          promptVersion: aiDraft ? "none" : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.message ?? "Save failed");
+      setPlotId(data.id);
+      setSave({
+        status: "saved",
+        id: data.id,
+        version: data.version,
+        thumb: data.render?.thumbnailPng,
+        renderError: data.renderError,
+      });
+    } catch (e) {
+      setSave({ status: "error", message: e instanceof Error ? e.message : String(e) });
+    }
+  };
 
-const approve = () => {
-  const at = new Date().toISOString();
-  setApprovedAt(at);
-  void saveRecord(at);
-};
+  const approve = () => {
+    const at = new Date().toISOString();
+    setApprovedAt(at);
+    void saveRecord(at);
+  };
+
   const exportApproved = () => {
     if (!approvedAt) return;
     downloadJson(buildApprovedRecord(form, aiDraft, approvedAt), `${baseName}-approved.json`);
@@ -147,7 +168,10 @@ const approve = () => {
       <div className="mx-auto max-w-6xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-bold">Create plot diagram</h1>
-          <Link href="/" className="text-sm text-gray-500 underline">Home</Link>
+          <div className="flex gap-4 text-sm text-gray-500 underline">
+            <Link href="/plots">Saved plots</Link>
+            <Link href="/">Home</Link>
+          </div>
         </div>
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -165,7 +189,7 @@ const approve = () => {
               {p.label} (simulated)
             </button>
           ))}
-          <button onClick={() => { setForm(EMPTY_FORM); setAiDraft(null); setApprovedAt(null); }}
+          <button onClick={clearAll}
             className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm text-gray-500 hover:bg-gray-100">
             Clear all
           </button>
@@ -382,18 +406,18 @@ const approve = () => {
                 <div className="space-y-2">
                   <p className="text-sm font-bold text-green-800">Approved and locked</p>
                   <p className="text-xs text-green-800">
-                    Approved {new Date(approvedAt).toLocaleString()}. Downloads are now available.
+                    Approved {new Date(approvedAt!).toLocaleString()}. Downloads are now available.
                   </p>
                   {save.status === "saving" && <p className="text-xs text-gray-600">Saving to database...</p>}
                   {save.status === "saved" && (
                     <p className="text-xs font-semibold text-green-800" data-testid="save-ok">
-                      Saved to database (id {save.id.slice(0, 8)}).
+                      Saved to database (id {save.id.slice(0, 8)}, version {save.version ?? 1}).
                     </p>
                   )}
                   {save.status === "saved" && save.thumb && (
-                  <p className="text-xs text-green-800">
-                    <a href={save.thumb} target="_blank" rel="noreferrer" className="underline">Open stored thumbnail</a>
-                  </p>
+                    <p className="text-xs text-green-800">
+                      <a href={save.thumb} target="_blank" rel="noreferrer" className="underline">Open stored thumbnail</a>
+                    </p>
                   )}
                   {save.status === "saved" && save.renderError && (
                     <p className="text-xs text-red-700">Data saved, but images failed: {save.renderError}</p>
@@ -401,7 +425,7 @@ const approve = () => {
                   {save.status === "error" && (
                     <p className="text-xs text-red-700" data-testid="save-error">
                       Not saved: {save.message}{" "}
-                      <button onClick={() => void saveRecord(approvedAt)} className="font-semibold underline">
+                      <button onClick={() => void saveRecord(approvedAt!)} className="font-semibold underline">
                         Try again
                       </button>
                     </p>
@@ -411,6 +435,7 @@ const approve = () => {
                       className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-700">
                       Download approved data (JSON)
                     </button>
+                    {/* plotId is kept on purpose: the next approval becomes a new version of the same plot */}
                     <button onClick={() => { setApprovedAt(null); setSave({ status: "idle" }); }}
                       className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-100">
                       Edit again

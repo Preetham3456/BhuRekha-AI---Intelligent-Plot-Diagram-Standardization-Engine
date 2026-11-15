@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../src/lib/db";
 import { PlotGeometry } from "../../../src/lib/schema";
-import { savePlot } from "../../../src/lib/savePlot";
+import { savePlot, saveNewVersion } from "../../../src/lib/savePlot";
 import { renderAndStore } from "../../../src/lib/renderAssets";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: Request) {
   let body: any;
@@ -19,26 +21,39 @@ export async function POST(req: Request) {
   if (parsed.data.verification_state !== "verified") {
     return NextResponse.json({ ok: false, message: "Only verified plots can be saved" }, { status: 400 });
   }
+  if (body.plotId !== undefined && !(typeof body.plotId === "string" && UUID.test(body.plotId))) {
+    return NextResponse.json({ ok: false, message: "Invalid plot id" }, { status: 400 });
+  }
+
+  const input = {
+    plot: parsed.data,
+    corrections: Array.isArray(body.corrections) ? body.corrections : [],
+    source: body.source ?? "manual",
+    rawExtraction: body.rawExtraction,
+    model: body.model,
+    promptVersion: body.promptVersion,
+  };
 
   try {
-    const id = await savePlot(supabase, {
-      plot: parsed.data,
-      corrections: Array.isArray(body.corrections) ? body.corrections : [],
-      source: body.source ?? "manual",
-      rawExtraction: body.rawExtraction,
-      model: body.model,
-      promptVersion: body.promptVersion,
-    });
+    let id: string;
+    let version: number;
+    if (body.plotId) {
+      id = body.plotId;
+      version = await saveNewVersion(supabase, id, input);
+    } else {
+      id = await savePlot(supabase, input);
+      version = 1;
+    }
 
     // The verified data is already safe. A drawing failure must not undo it.
     let render = null;
     let renderError: string | null = null;
     try {
-      render = await renderAndStore(supabase, id, parsed.data, 1);
+      render = await renderAndStore(supabase, id, parsed.data, version);
     } catch (e) {
       renderError = String(e);
     }
-    return NextResponse.json({ ok: true, id, render, renderError });
+    return NextResponse.json({ ok: true, id, version, render, renderError });
   } catch (e) {
     return NextResponse.json({ ok: false, message: String(e) }, { status: 500 });
   }
