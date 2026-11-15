@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { supabase } from "../../src/lib/db";
+import { supabaseAdmin as supabase } from "../../src/lib/dbAdmin";
 import RerenderButton from "./RerenderButton";
 
 export const dynamic = "force-dynamic";

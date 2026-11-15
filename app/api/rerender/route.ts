@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabase } from "../../../src/lib/db";
+import { supabaseAdmin as supabase } from "../../../src/lib/dbAdmin";
 import { PlotGeometry } from "../../../src/lib/schema";
 import { renderAndStore } from "../../../src/lib/renderAssets";
 

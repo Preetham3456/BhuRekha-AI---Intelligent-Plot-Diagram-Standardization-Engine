@@ -36,7 +36,7 @@ export async function renderAndStore(
     for (const f of files) {
       const { error } = await client.storage
         .from("renders")
-        .upload(f.path, f.body, { contentType: f.type, upsert: false });
+        .upload(f.path, f.body, { contentType: f.type, upsert: overwrite });
       if (error) throw new Error(`Upload ${f.path}: ${error.message}`);
     }
     urls[mode] = client.storage.from("renders").getPublicUrl(`${base}.png`).data.publicUrl;
