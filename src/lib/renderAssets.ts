@@ -10,7 +10,7 @@ export async function renderAndStore(
   client: SupabaseClient,
   plotId: string,
   plot: PlotGeometry,
-  version: number
+  version: number | string
 ) {
   const svgs: Record<string, string> = {};
   const urls: Record<string, string> = {};
@@ -26,7 +26,9 @@ export async function renderAndStore(
       .render()
       .asPng();
 
-    const base = `${plotId}/v${version}/${mode}`;
+    const base =
+      typeof version === "number" ? `${plotId}/v${version}/${mode}` : `${plotId}/${version}/${mode}`;
+    const overwrite = typeof version === "string";
     const files = [
       { path: `${base}.svg`, body: Buffer.from(svg), type: "image/svg+xml" },
       { path: `${base}.png`, body: Buffer.from(png), type: "image/png" },

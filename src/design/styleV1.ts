@@ -31,7 +31,7 @@ export const styleV1 = {
   },
   panel: { fill: "#F9FAFB", stroke: "#E5E7EB" },
   zones: {
-    residential: { name: "RESIDENTIAL", hex: "#F59E0B" },
+    residential: { name: "RESIDENTIAL", hex: "#DC2626" },
     commercial: { name: "COMMERCIAL", hex: "#2563EB" },
     mixed_use: { name: "MIXED USE", hex: "#7C3AED" },
     industrial: { name: "INDUSTRIAL", hex: "#64748B" },

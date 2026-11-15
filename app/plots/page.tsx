@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabase } from "../../src/lib/db";
+import RerenderButton from "./RerenderButton";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function PlotsPage() {
             <Link href="/">Home</Link>
           </div>
         </div>
-
+        <RerenderButton />
         {error && <p className="text-red-700">Could not load plots: {error.message}</p>}
         {!error && (data ?? []).length === 0 && (
           <p className="text-gray-500">Nothing saved yet. Approve a plot on the Create page first.</p>
