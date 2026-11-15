@@ -12,6 +12,8 @@ import {
 import { reviewItems, blockers, verificationState, diffForms, buildApprovedRecord, measuredArea } from "../../src/lib/review";
 import { AREA_WORD } from "../../src/lib/units";
 import { downloadSvg, downloadPng, downloadJson, safeName } from "../../src/lib/download";
+import { RawExtraction } from "../../src/lib/ai/rawExtraction";
+import { rawToForm } from "../../src/lib/ai/toForm";
 import PlotPreview from "./PlotPreview";
 import ReviewPanel from "./ReviewPanel";
 
@@ -22,6 +24,15 @@ type SaveState =
   | { status: "saving" }
   | { status: "saved"; id: string; version?: number; thumb?: string; renderError?: string | null }
   | { status: "error"; message: string };
+
+type AiStatus =
+  | { status: "idle" }
+  | { status: "reading" }
+  | { status: "done"; cached: boolean }
+  | { status: "error"; message: string };
+
+// What the real AI returned, kept so it can be stored untouched when the plot is approved.
+type AiInfo = { raw: unknown; model: string; promptVersion: string; sourceType: string };
 
 const INPUT = "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-500";
 const SEV_STYLE: Record<Severity, string> = {
@@ -48,11 +59,17 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export default function CreatePage() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [mode, setMode] = useState<RenderMode>("thumbnail");
-  const [aiDraft, setAiDraft] = useState<FormState | null>(null); // the (simulated) AI draft, kept to log corrections
+  const [aiDraft, setAiDraft] = useState<FormState | null>(null); // the AI draft (real or simulated), kept to log corrections
   const [approvedAt, setApprovedAt] = useState<string | null>(null);
   const [source, setSource] = useState<{ url: string; name: string } | null>(null);
   const [save, setSave] = useState<SaveState>({ status: "idle" });
   const [plotId, setPlotId] = useState<string | null>(null); // set after the first save; re-approval adds a version to it
+
+  // ---- real AI extraction ----
+  const [aiFile, setAiFile] = useState<File | null>(null);
+  const [sourceType, setSourceType] = useState("rough_sketch");
+  const [aiStatus, setAiStatus] = useState<AiStatus>({ status: "idle" });
+  const [aiInfo, setAiInfo] = useState<AiInfo | null>(null);
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
 
@@ -66,20 +83,53 @@ export default function CreatePage() {
   const setAdj = (d: Dir, value: string) =>
     setForm((f) => ({ ...f, adjacent: { ...f.adjacent, [d]: value } }));
 
-  const loadPreset = (p: Preset) => {
-    setForm(p.form);
-    setAiDraft(p.ai ? p.form : null);
+  const startFresh = () => {
     setApprovedAt(null);
     setPlotId(null);
     setSave({ status: "idle" });
+    setAiInfo(null);
+    setAiStatus({ status: "idle" });
+  };
+
+  const loadPreset = (p: Preset) => {
+    setForm(p.form);
+    setAiDraft(p.ai ? p.form : null);
+    startFresh();
   };
 
   const clearAll = () => {
     setForm(EMPTY_FORM);
     setAiDraft(null);
-    setApprovedAt(null);
-    setPlotId(null);
-    setSave({ status: "idle" });
+    startFresh();
+  };
+
+  const runAi = async () => {
+    if (!aiFile) return;
+    setAiStatus({ status: "reading" });
+    try {
+      const fd = new FormData();
+      fd.append("file", aiFile);
+      fd.append("sourceType", sourceType);
+      const res = await fetch("/api/extract", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setAiStatus({ status: "error", message: data.message ?? "The AI request failed" });
+        return;
+      }
+      const parsed = RawExtraction.safeParse(data.raw);
+      if (!parsed.success) throw new Error("The AI result was not in the expected format");
+
+      const draft = rawToForm(parsed.data);
+      setForm(draft);
+      setAiDraft(draft);
+      setApprovedAt(null);
+      setPlotId(null);
+      setSave({ status: "idle" });
+      setAiInfo({ raw: data.raw, model: data.model, promptVersion: data.promptVersion, sourceType });
+      setAiStatus({ status: "done", cached: !!data.cached });
+    } catch (e) {
+      setAiStatus({ status: "error", message: e instanceof Error ? e.message : String(e) });
+    }
   };
 
   // ---- everything below is calculated from the form ----
@@ -128,13 +178,15 @@ export default function CreatePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          plot: rec.plot,
+          plot: aiInfo
+            ? { ...rec.plot, source_type: aiInfo.sourceType as typeof rec.plot.source_type }
+            : rec.plot,
           plotId: plotId ?? undefined,
           corrections: rec.corrections,
           source: rec.source,
-          rawExtraction: aiDraft ?? undefined,
-          model: aiDraft ? "simulated-preset" : undefined,
-          promptVersion: aiDraft ? "none" : undefined,
+          rawExtraction: aiInfo?.raw ?? aiDraft ?? undefined,
+          model: aiInfo?.model ?? (aiDraft ? "simulated-preset" : undefined),
+          promptVersion: aiInfo?.promptVersion ?? (aiDraft ? "none" : undefined),
         }),
       });
       const data = await res.json();
@@ -361,6 +413,52 @@ export default function CreatePage() {
 
           {/* ---------------- RIGHT SIDE ---------------- */}
           <section className="space-y-4">
+            {/* read a sketch with the AI */}
+            <div className="rounded-xl border border-gray-200 bg-white p-4">
+              <h2 className="mb-1 text-sm font-bold">Read a sketch with AI (optional)</h2>
+              <p className="mb-2 text-xs text-gray-500">
+                The AI fills the form. Anything unclear is left empty and highlighted for you to check.
+                Use made-up or anonymized sketches only: on the free tier, Google may use uploads to improve its products.
+              </p>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload original image"
+                  className="block text-sm"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] ?? null;
+                    setAiFile(file);
+                    setAiStatus({ status: "idle" });
+                    setSource(file ? { url: URL.createObjectURL(file), name: file.name } : null);
+                  }} />
+                <select value={sourceType} onChange={(e) => setSourceType(e.target.value)}
+                  className="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
+                  <option value="rough_sketch">Rough sketch</option>
+                  <option value="sale_deed">Sale deed</option>
+                  <option value="survey">Survey</option>
+                </select>
+                <button onClick={runAi} disabled={!aiFile || aiStatus.status === "reading"}
+                  className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40">
+                  {aiStatus.status === "reading" ? "Reading..." : "Read with AI"}
+                </button>
+              </div>
+              {aiStatus.status === "done" && (
+                <p className="mb-2 text-xs font-semibold text-green-800" data-testid="ai-done">
+                  AI draft loaded{aiStatus.cached ? " (same image as before, no new AI request)" : ""}. Check every
+                  highlighted field below, correct anything wrong, then approve.
+                </p>
+              )}
+              {aiStatus.status === "error" && (
+                <p className="mb-2 text-xs text-red-700" data-testid="ai-error">
+                  {aiStatus.message} You can still fill in the form by hand.
+                </p>
+              )}
+              {source && (
+                <div className="max-h-80 overflow-auto rounded border border-gray-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={source.url} alt={`Original document: ${source.name}`} className="w-full" />
+                </div>
+              )}
+            </div>
+
             <div className="rounded-xl border border-gray-200 bg-white p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -508,25 +606,6 @@ export default function CreatePage() {
                 )}
               </div>
             )}
-
-            <div className="rounded-xl border border-gray-200 bg-white p-4">
-              <h2 className="mb-1 text-sm font-bold">Original document (optional)</h2>
-              <p className="mb-2 text-xs text-gray-500">
-                Keep the original sketch beside the values while you review. It is only shown here and is not uploaded anywhere.
-              </p>
-              <input type="file" accept="image/*" aria-label="Upload original image"
-                className="mb-2 block text-sm"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  setSource(file ? { url: URL.createObjectURL(file), name: file.name } : null);
-                }} />
-              {source && (
-                <div className="max-h-80 overflow-auto rounded border border-gray-200">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={source.url} alt={`Original document: ${source.name}`} className="w-full" />
-                </div>
-              )}
-            </div>
           </section>
         </div>
       </div>
