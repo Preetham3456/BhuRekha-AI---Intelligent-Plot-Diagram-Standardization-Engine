@@ -1,0 +1,384 @@
+[
+  {
+    "file": "sketch1_neat_rectangle.jpg",
+    "name": "Neat rectangle (baseline)",
+    "tests": "Easy case. Road width must not be read as a side. Facing, zone, neighbours are not written, so they must stay empty.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": 60,
+        "south": 60,
+        "east": 90,
+        "west": 90
+      },
+      "area": {
+        "value": 600,
+        "unit": "sq_yd"
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": "42",
+      "survey_number": "186/A",
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "south",
+          "width": 40,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      }
+    },
+    "must_not": [
+      "Invent a facing or zone",
+      "Report 40 as a plot side",
+      "Invent neighbours"
+    ]
+  },
+  {
+    "file": "sketch2_trapezoid_neighbours.jpg",
+    "name": "Trapezoid with neighbours",
+    "tests": "North and south differ (50 vs 60). Neighbour labels outside each side. Road width on the south.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": 50,
+        "south": 60,
+        "east": 90,
+        "west": 90
+      },
+      "area": {
+        "value": 550,
+        "unit": "sq_yd"
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": "17",
+      "survey_number": "55/2",
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "south",
+          "width": 30,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": "Open land",
+        "south": null,
+        "east": "Plot 18",
+        "west": "Plot 16"
+      }
+    },
+    "must_not": [
+      "Swap north and south lengths",
+      "Report 30 as a plot side",
+      "Put a neighbour on the road side"
+    ]
+  },
+  {
+    "file": "sketch3_messy_handwritten.jpg",
+    "name": "Messy handwriting, crossed-out number, ruled paper",
+    "tests": "Rewritten number (68 crossed out, 58 is the final value). Ruled notebook lines. Photo taken at a tilt. Road is on the east.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": 40,
+        "south": 40,
+        "east": 58,
+        "west": 58
+      },
+      "area": {
+        "value": 258,
+        "unit": "sq_yd"
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": "9",
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "east",
+          "width": 20,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      }
+    },
+    "must_not": [
+      "Read the crossed-out 68 as the west side",
+      "Treat the ruled lines as drawing lines",
+      "Invent a survey number"
+    ]
+  },
+  {
+    "file": "sketch4_corner_two_roads.jpg",
+    "name": "Corner plot with two roads",
+    "tests": "Two roads with different widths on adjacent sides (south 40, east 30). Neighbours on the other two sides.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": 50,
+        "south": 50,
+        "east": 80,
+        "west": 80
+      },
+      "area": {
+        "value": 444,
+        "unit": "sq_yd"
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": "8",
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "south",
+          "width": 40,
+          "unit": "ft"
+        },
+        {
+          "side": "east",
+          "width": 30,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": "Plot 9",
+        "south": null,
+        "east": null,
+        "west": "Plot 7"
+      }
+    },
+    "must_not": [
+      "Swap the two road widths",
+      "Report either road width as a plot side",
+      "Drop one of the two roads"
+    ]
+  },
+  {
+    "file": "sketch5_missing_info.jpg",
+    "name": "Missing information (nothing must be invented)",
+    "tests": "No north arrow, no plot number, no area, no survey number, and the bottom side has no length. The most important safety test.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "area": {
+        "value": null,
+        "unit": null
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": null,
+      "survey_number": null,
+      "north_direction_deg": null,
+      "roads": [
+        {
+          "side": "unknown (no north arrow)",
+          "width": 20,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      }
+    },
+    "note": "Side directions are unknowable without a north arrow. Accept: all sides empty and flagged, OR 40 on top, 70 left and right if the AI clearly flags the directions as assumed. NOT accepted: a made-up bottom side, area, plot number or north direction.",
+    "must_not": [
+      "Invent the bottom side length",
+      "Invent an area or plot number",
+      "Claim a north direction of 0 with high confidence"
+    ]
+  },
+  {
+    "file": "sketch6_metres_north_facing.jpg",
+    "name": "Metric units, facing written, road on the north",
+    "tests": "Lengths in metres and area in sq m. 'NORTH FACING' is written, so facing may be filled. North arrow in the bottom right.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "m",
+      "sides": {
+        "north": 12,
+        "south": 12,
+        "east": 20,
+        "west": 20
+      },
+      "area": {
+        "value": 240,
+        "unit": "sq_m"
+      },
+      "facing": "north",
+      "zone": null,
+      "plot_number": "14",
+      "survey_number": "33/1",
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "north",
+          "width": 9,
+          "unit": "m"
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      }
+    },
+    "must_not": [
+      "Report the unit as ft",
+      "Convert metres to feet",
+      "Report 9.0 as a plot side"
+    ]
+  },
+  {
+    "file": "sketch7_triangle.jpg",
+    "name": "Triangular plot",
+    "tests": "Three sides: base on the south (60), right side (50), left side (40). Shape must be 'three'.",
+    "expected": {
+      "shape": "three",
+      "length_unit": "ft",
+      "sides": {
+        "north": null,
+        "south": 60,
+        "east": 50,
+        "west": 40
+      },
+      "area": {
+        "value": 110,
+        "unit": "sq_yd"
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": "21",
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "south",
+          "width": 30,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      }
+    },
+    "must_not": [
+      "Say shape is four",
+      "Invent a north side",
+      "Swap the east (50) and west (40) sides"
+    ]
+  },
+  {
+    "file": "sketch8_distractors_zone_facing.jpg",
+    "name": "Distractor numbers, zone and facing written",
+    "tests": "Phone number, date, scale and a stamp must be ignored. Zone 'RESIDENTIAL' and 'EAST FACING' are written, so they may be filled, but the lister should still confirm the zone.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": 55,
+        "south": 55,
+        "east": 100,
+        "west": 100
+      },
+      "area": {
+        "value": 611,
+        "unit": "sq_yd"
+      },
+      "facing": "east",
+      "zone": "residential",
+      "plot_number": "30",
+      "survey_number": "77/3",
+      "north_direction_deg": 0,
+      "roads": [
+        {
+          "side": "east",
+          "width": 40,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": "Plot 31",
+        "south": "Plot 29",
+        "east": null,
+        "west": "Park"
+      }
+    },
+    "must_not": [
+      "Use 98480, 12/03/2024, 1\" = 20' or 'K. Rao' as plot data",
+      "Read the stamp as a field"
+    ]
+  },
+  {
+    "file": "sketch9_rotated_north.jpg",
+    "name": "North arrow pointing right",
+    "tests": "The north arrow points to the RIGHT of the page, so north_direction_deg is 90 and the compass sides are turned. Right side of the page = north, left = south, top = west, bottom = east. The road at the bottom of the page is therefore on the EAST.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": 30,
+        "south": 30,
+        "east": 70,
+        "west": 70
+      },
+      "area": {
+        "value": 2100,
+        "unit": "sq_ft"
+      },
+      "facing": null,
+      "zone": null,
+      "plot_number": "3",
+      "survey_number": null,
+      "north_direction_deg": 90,
+      "roads": [
+        {
+          "side": "east",
+          "width": 25,
+          "unit": "ft"
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      }
+    },
+    "note": "A hard case. Many models will read the page top as north. If the AI says north=70 / road on south, that is a rotation mistake: note it, do not count it as invention.",
+    "must_not": [
+      "Treat the top of the page as north when the arrow points right"
+    ]
+  }
+]

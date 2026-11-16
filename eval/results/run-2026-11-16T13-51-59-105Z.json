@@ -1,0 +1,188 @@
+[
+  {
+    "file": "sketch5_missing_info.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "null",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "null",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "null",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "null",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "road.width (side unknowable)",
+        "expected": "20",
+        "got": "20",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "20' ROAD",
+        "ok": false
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 40,
+          "confidence": 0.5
+        },
+        "south": {
+          "value": 40,
+          "confidence": 0.5
+        },
+        "east": {
+          "value": 70,
+          "confidence": 0.5
+        },
+        "west": {
+          "value": 70,
+          "confidence": 0.5
+        }
+      },
+      "area": {
+        "value": null,
+        "unit": null,
+        "confidence": 0
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": null,
+        "confidence": 0
+      },
+      "roads": [
+        {
+          "side": "west",
+          "width": 20,
+          "unit": "ft",
+          "name": "20' ROAD",
+          "confidence": 0.5
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": "20' ROAD"
+      },
+      "requires_review": [
+        "sides.north",
+        "sides.south",
+        "sides.east",
+        "sides.west",
+        "north_direction_deg",
+        "roads",
+        "plot_number"
+      ]
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v2"
+  }
+]
