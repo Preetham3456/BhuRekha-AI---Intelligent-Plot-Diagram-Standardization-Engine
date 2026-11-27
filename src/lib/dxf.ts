@@ -84,8 +84,8 @@ function tables(): string {
     [pair(0, "LTYPE"), pair(100, "AcDbSymbolTableRecord"), pair(100, "AcDbLinetypeTableRecord"), pair(2, "CONTINUOUS"), pair(70, 0), pair(3, "Solid line"), pair(72, 65), pair(73, 0), pair(40, 0)].join("\n"),
     dashed, pair(0, "ENDTAB"),
     pair(0, "TABLE"), pair(2, "LAYER"), pair(70, 9),
-    layer("0", 7), layer("PLOT_BOUNDARY", 7, "CONTINUOUS", 35), layer("DIMENSIONS", 3, "CONTINUOUS", 18),
-    layer("ROADS", 8, "DASHED", 18), layer("ROAD_HATCH", 8, "CONTINUOUS", 9), layer("ANNOTATION", 7), layer("CORNERS", 1), layer("NORTH_ARROW", 5, "CONTINUOUS", 25), layer("SHEET_BORDER", 7, "CONTINUOUS", 25),
+    layer("0", 7), layer("PLOT_BOUNDARY", 7, "CONTINUOUS", 35), layer("DIMENSIONS", 7, "CONTINUOUS", 18),
+    layer("ROADS", 8, "CONTINUOUS", 18), layer("ROAD_HATCH", 9, "CONTINUOUS", 13), layer("ANNOTATION", 7), layer("CORNERS", 1), layer("NORTH_ARROW", 5, "CONTINUOUS", 25), layer("SHEET_BORDER", 7, "CONTINUOUS", 25),
     pair(0, "ENDTAB"),
     pair(0, "TABLE"), pair(2, "STYLE"), pair(70, 1), style, pair(0, "ENDTAB"),
     pair(0, "ENDSEC"),
@@ -200,6 +200,28 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
     : analysis.area
       ? `${analysis.area.quality === "exact" ? "CALCULATED " : "ESTIMATED "}${analysis.area.value} ${String(analysis.area.unit).replace("sq_", "SQ ").toUpperCase()}`
       : "AREA NOT AVAILABLE";
+  const areaValueLabel = plot.area.value !== null
+    ? areaLabel(plot.area)
+    : analysis.area
+      ? `${analysis.area.value} ${String(analysis.area.unit).replace("sq_", "SQ ").toUpperCase()}`
+      : "AREA NOT AVAILABLE";
+  const areaPrefix = plot.area.calculated || plot.area.value === null
+    ? analysis.area?.quality === "exact" ? "CALC." : analysis.area ? "EST." : ""
+    : "";
+  const interiorAreaLabel = [areaPrefix, areaValueLabel].filter(Boolean).join(" ");
+  let centroidX = 0, centroidY = 0;
+  for (let i = 0; i < count; i++) {
+    const a = points[i], b = points[(i + 1) % count];
+    const cross = a.x * b.y - b.x * a.y;
+    centroidX += (a.x + b.x) * cross;
+    centroidY += (a.y + b.y) * cross;
+  }
+  const centroid = Math.abs(twiceArea) > 1e-9
+    ? { x: centroidX / (3 * twiceArea), y: centroidY / (3 * twiceArea) }
+    : { x: points.reduce((sum, point) => sum + point.x, 0) / count, y: points.reduce((sum, point) => sum + point.y, 0) / count };
+  entities.push(text("ANNOTATION", plot.plot_number ? `PLOT ${plot.plot_number}` : "LAND PARCEL", { x: centroid.x, y: centroid.y + labelH * 1.2 }, labelH * 0.74, 0, "center"));
+  entities.push(text("ANNOTATION", interiorAreaLabel, centroid, labelH * 0.98, 0, "center"));
+  entities.push(text("ANNOTATION", plot.zone.replaceAll("_", " ").toUpperCase(), { x: centroid.x, y: centroid.y - labelH * 1.2 }, labelH * 0.62, 0, "center"));
   const geometryAreaLine = analysis.area ? `${analysis.area.value} ${String(analysis.area.unit).replace("sq_", "SQ ").toUpperCase()} (${analysis.area.quality.toUpperCase()})` : null;
   const geometryAreaDiffers = plot.area.value !== null && analysis.area !== null
     && Math.abs(plot.area.value - analysis.area.value) / Math.max(analysis.area.value, 0.000001) > 0.01;
@@ -245,7 +267,7 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
   entities.push(line("SHEET_BORDER", { x: panelX, y: panelTop - headerH }, { x: panelX + panelW, y: panelTop - headerH }));
   const titleY = panelTop - labelH * 1.65;
   entities.push(text("ANNOTATION", "SELLMYPLOT  |  LAND PARCEL PLAN", { x: panelX + labelH * 0.8, y: titleY }, labelH * 1.15));
-  entities.push(text("ANNOTATION", `${plot.plot_number ? `PLOT ${plot.plot_number}` : "UNNUMBERED PLOT"}  |  ${plot.survey_number ? `SURVEY ${plot.survey_number}` : "SURVEY NOT PROVIDED"}`, { x: panelX + labelH * 0.8, y: panelTop - labelH * 3.1 }, labelH * 0.72));
+  entities.push(text("ANNOTATION", "BOUNDARY, AREA & ROAD FRONTAGE PLAN", { x: panelX + labelH * 0.8, y: panelTop - labelH * 3.1 }, labelH * 0.72));
 
   let rowY = panelTop - headerH - labelH * 1.05;
   detailRows.forEach((row) => {
