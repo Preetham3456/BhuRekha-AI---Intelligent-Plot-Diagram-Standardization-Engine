@@ -236,12 +236,13 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   // ---- 7. area and plot number inside the plot ----
   const cx = P0.reduce((s, p) => s + p.x, 0) / count;
   const cy = P0.reduce((s, p) => s + p.y, 0) / count;
-  const showPlotNo = detailed && !!plot.plot_number;
   const areaText = areaLabel(plot.area);
   const areaSize = fitSize(areaText, F.area, chordWidth(P0, cy, plotWidthPx) * 0.86);
-  parts.push(text(cx, cy - (showPlotNo ? 10 : 0), areaText, areaSize, { weight: 800 }));
-  if (showPlotNo) {
-    parts.push(text(cx, cy + areaSize / 2 + 6, `PLOT ${plot.plot_number}`, F.plotNo, { weight: 600, fill: S.mutedInk }));
+  if (detailed) {
+    parts.push(text(cx, cy - 35, "PLOT AREA", 17, { weight: 700, fill: S.mutedInk }));
+    parts.push(text(cx, cy + 11, areaText, areaSize, { weight: 800 }));
+  } else {
+    parts.push(text(cx, cy, areaText, areaSize, { weight: 800 }));
   }
 
   // ---- 8. detailed only: neighbours, corner letters, details panel ----
@@ -328,9 +329,13 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   // ---- 9. header: zone badge (left), north arrow (right) ----
   if (detailed) {
     const plotTitle = plot.plot_number ? `PLOT ${plot.plot_number}` : "LAND PARCEL";
-    parts.push(text(L.marginX, 38, "SELLMYPLOT  /  TECHNICAL DRAWING", 17, { weight: 700, fill: S.accent, anchor: "start" }));
-    parts.push(text(L.marginX, 82, "PLOT PLAN", 36, { weight: 800, anchor: "start" }));
-    parts.push(text(L.marginX, 119, `${plotTitle}${plot.survey_number ? `   ·   SURVEY ${plot.survey_number}` : ""}`, 20, { weight: 600, fill: S.mutedInk, anchor: "start" }));
+    const markX = L.marginX, markY = 29;
+    parts.push(`<path d="M ${markX} ${markY + 8} L ${markX + 29} ${markY} L ${markX + 50} ${markY + 14} L ${markX + 44} ${markY + 46} L ${markX + 10} ${markY + 48} Z" fill="#EFF6FF" stroke="${S.accent}" stroke-width="2.5"/>`);
+    parts.push(`<circle cx="${markX + 13}" cy="${markY + 11}" r="3" fill="${S.accent}"/><circle cx="${markX + 36}" cy="${markY + 9}" r="3" fill="${S.accent}"/><circle cx="${markX + 42}" cy="${markY + 37}" r="3" fill="${S.accent}"/><circle cx="${markX + 12}" cy="${markY + 39}" r="3" fill="${S.accent}"/>`);
+    parts.push(text(L.marginX + 68, 38, "SELLMYPLOT  /  LAND PARCEL RECORD", 16, { weight: 700, fill: S.accent, anchor: "start" }));
+    parts.push(text(L.marginX + 68, 82, "PLOT PLAN", 36, { weight: 800, anchor: "start" }));
+    parts.push(text(L.marginX + 68, 119, `${plotTitle}${plot.survey_number ? `   ·   SURVEY ${plot.survey_number}` : ""}`, 20, { weight: 600, fill: S.mutedInk, anchor: "start" }));
+    parts.push(`<rect x="12" y="12" width="10" height="${h - 24}" fill="${S.accent}"/>`);
     parts.push(`<line x1="${L.marginX}" y1="${L.headerH - 12}" x2="${w - L.marginX}" y2="${L.headerH - 12}" stroke="${S.ink}" stroke-width="1.8"/>`);
   } else {
     const badgeH = F.badge + 16;
@@ -359,18 +364,20 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   const fy = h - L.footerH / 2 + 4;
   if (detailed) {
     const footY = h - L.footerH + 18;
-    const col = (w - 2 * L.marginX) / 4;
+    const col = (w - 2 * L.marginX) / 5;
+    const statusLabel = plot.verification_state.replace("_", " ").toUpperCase();
     const cells = [
-      ["DRAWING STATUS", plot.verification_state.toUpperCase()],
-      ["ZONE", zone.name],
+      ["DRAWING REFERENCE", `${plot.plot_number ? `PLOT ${plot.plot_number}` : "LAND PARCEL"}${plot.survey_number ? `  ·  ${plot.survey_number}` : ""}`],
+      ["VERIFICATION", statusLabel],
       ["FACING", plot.facing ? `${plot.facing.toUpperCase()} FACING` : "NOT PROVIDED"],
-      ["DRAWING SCALE", g.mode === "exact" ? "BAR SCALE  ·  FEET" : "SCHEMATIC  /  NOT TO SCALE"],
+      ["GEOMETRY", g.mode === "exact" ? "DIMENSIONS DEFINED" : "REPRESENTATIVE SHAPE"],
+      ["SCALE", g.mode === "exact" ? "BAR SCALE · FEET" : "SCHEMATIC · NOT TO SCALE"],
     ];
     cells.forEach(([label, value], i) => {
       const x = L.marginX + col * i;
       parts.push(text(x, footY, label, 13, { weight: 700, fill: S.mutedInk, anchor: "start" }));
       parts.push(text(x, footY + 31, value, 16, { weight: 700, fill: i === 0 ? S.accent : S.ink, anchor: "start" }));
-      if (i === 3 && g.mode === "exact") {
+      if (i === 4 && g.mode === "exact") {
         const maxBar = Math.min(col - 32, 250);
         const candidates = [200, 100, 50, 20, 10, 5, 2, 1];
         const scaleFeet = candidates.find((length) => length * lay.frame.scale <= maxBar && length * lay.frame.scale >= 72) ?? 1;
