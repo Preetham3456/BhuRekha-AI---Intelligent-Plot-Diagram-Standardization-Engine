@@ -85,7 +85,7 @@ function tables(): string {
     dashed, pair(0, "ENDTAB"),
     pair(0, "TABLE"), pair(2, "LAYER"), pair(70, 9),
     layer("0", 7), layer("PLOT_BOUNDARY", 7, "CONTINUOUS", 35), layer("DIMENSIONS", 7, "CONTINUOUS", 18),
-    layer("ROADS", 8, "CONTINUOUS", 18), layer("ROAD_HATCH", 9, "CONTINUOUS", 13), layer("ANNOTATION", 7), layer("CORNERS", 1), layer("NORTH_ARROW", 5, "CONTINUOUS", 25), layer("SHEET_BORDER", 7, "CONTINUOUS", 25),
+    layer("ROADS", 8, "CONTINUOUS", 18), layer("ROAD_HATCH", 7, "CONTINUOUS", 20), layer("ANNOTATION", 7), layer("CORNERS", 1), layer("NORTH_ARROW", 5, "CONTINUOUS", 25), layer("SHEET_BORDER", 7, "CONTINUOUS", 25),
     pair(0, "ENDTAB"),
     pair(0, "TABLE"), pair(2, "STYLE"), pair(70, 1), style, pair(0, "ENDTAB"),
     pair(0, "ENDSEC"),
@@ -155,11 +155,12 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
     entities.push(text("DIMENSIONS", dimension, labelPoint, labelH, readableAngle((theta * 180) / Math.PI), "center"));
   }
 
-  const maxRoadWidth = Math.max(0, ...plot.roads.map((road) => road.width === null ? 0 : toFeet(road.width, road.unit)));
+  const roadPads = { north: 0, south: 0, east: 0, west: 0 };
   for (let i = 0; i < count; i++) {
     const direction = built.edgeDirection[i];
     const road = direction ? plot.roads.find((item) => item.side === direction) : undefined;
     if (!road) continue;
+    if (direction && road.width !== null) roadPads[direction] = Math.max(roadPads[direction], toFeet(road.width, road.unit));
     const a = points[i], b = points[(i + 1) % count];
     const normal = outwardNormal(a, b, ccw);
     const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -188,8 +189,8 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
     entities.push(text("CORNERS", String.fromCharCode(65 + (i % 26)), center, labelH * 0.7, 0, "center"));
   }
 
-  const panelX = maxX + Math.max(dimOffset * 3, maxRoadWidth + dimOffset * 1.5);
-  const panelW = span * 1.8;
+  const panelX = maxX + Math.max(dimOffset * 2.2, roadPads.east + dimOffset * 1.3);
+  const panelW = span * 1.45;
   const panelTop = maxY + dimOffset * 1.3;
   const headerH = labelH * 4.1;
   const rowH = labelH * 1.55;
@@ -244,10 +245,10 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
   const scheduleH = labelH * (3.2 + count * 1.1);
   const panelH = headerH + detailRows.length * rowH + scheduleH + labelH * 5;
   const panelBottom = panelTop - panelH;
-  const frameMinX = minX - dimOffset * 2.5 - maxRoadWidth;
+  const frameMinX = minX - dimOffset * 2.5 - roadPads.west;
   const frameMaxX = panelX + panelW + labelH;
-  const frameMinY = Math.min(minY - dimOffset * 2.5 - maxRoadWidth, panelBottom - labelH);
-  const frameMaxY = Math.max(panelTop + dimOffset * 1.1, maxY + maxRoadWidth + dimOffset);
+  const frameMinY = Math.min(minY - dimOffset * 2.5 - roadPads.south, panelBottom - labelH);
+  const frameMaxY = Math.max(panelTop + dimOffset * 1.1, maxY + roadPads.north + dimOffset);
   const sheet = [
     { x: frameMinX, y: frameMinY }, { x: frameMaxX, y: frameMinY },
     { x: frameMaxX, y: frameMaxY }, { x: frameMinX, y: frameMaxY },
@@ -299,7 +300,7 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
   entities.push(line("SHEET_BORDER", { x: barX, y: barY }, { x: barX, y: barY + barH * 1.5 }));
   entities.push(line("SHEET_BORDER", { x: barX + halfBar, y: barY }, { x: barX + halfBar, y: barY + barH * 1.5 }));
   entities.push(line("SHEET_BORDER", { x: barX + barLength, y: barY }, { x: barX + barLength, y: barY + barH * 1.5 }));
-  entities.push(text("ANNOTATION", `MODEL SPACE SCALE BAR  |  0               ${halfBar.toFixed(0)}               ${barLength.toFixed(0)} FT`, { x: barX, y: barY + labelH * 1.2 }, labelH * 0.62));
+  entities.push(text("ANNOTATION", `MODEL SPACE SCALE BAR  |  0               ${n(halfBar)}               ${n(barLength)} FT`, { x: barX, y: barY + labelH * 1.2 }, labelH * 0.62));
 
   const northBase = { x: panelX + panelW - labelH * 2, y: panelTop - headerH * 0.72 };
   const northLength = labelH * 3.8;
