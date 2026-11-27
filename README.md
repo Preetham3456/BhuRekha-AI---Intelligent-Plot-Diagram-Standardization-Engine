@@ -9,8 +9,9 @@ SellMyPlot turns plot measurements into consistent listing diagrams. AI can help
 - Confidence and validation review before approval.
 - Deterministic SVG and PNG downloads, saved plots, version history, and correction logging.
 - Thumbnail and detailed diagram views.
+- Automatic area calculation from the modeled boundary, road frontage measurement, and corner-plot detection from adjoining marked road sides. Representative geometry is identified as an estimate.
 - Technical-sheet diagrams with CAD-inspired linework, dimensioning, road hatching, and high-resolution exports.
-- Editable DXF exports with CAD layers, boundary polylines, dimension linework, road geometry, and corner markers. DXFs use local feet coordinates and disclose when geometry is representative or not georeferenced.
+- Editable DXF exports with CAD layers, dimension arrows, road hatching, title block, corner coordinate schedule, and scale bar. DXFs use local feet coordinates and disclose when geometry is representative or not georeferenced.
 - Optional interactive 3D terrain views from elevation grids, with orbit, zoom, and preset viewpoints. The create page includes clearly labeled synthetic demo terrain; it is illustrative and not survey data. Plots without terrain data remain in 2D.
 
 Uploads accepted by the app are JPG, PNG, and WebP images up to 8 MB. PDF uploads are not supported in the current UI.

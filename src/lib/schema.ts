@@ -47,6 +47,7 @@ export const PlotGeometry = z.object({
     value: z.number().positive().nullable(),
     unit: AreaUnit,
     confidence: Conf.nullable(),
+    calculated: z.boolean().optional(),
   }),
   facing: Direction.nullable(),
   north_direction_deg: z.number().nullable(),

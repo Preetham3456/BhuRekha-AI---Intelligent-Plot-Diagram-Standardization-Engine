@@ -2,6 +2,7 @@ import { styleV2 as S } from "../../design/styleV2";
 import type { PlotGeometry } from "../schema";
 import { buildVertices, toFeet, type BuildResult } from "../geometry";
 import { n, fmtLength, fmtFtIn, areaLabel, areaConversionLines, escapeXml } from "../format";
+import { analyzePlot } from "../plotAnalysis";
 
 export type RenderMode = "thumbnail" | "detailed";
 type P = { x: number; y: number };
@@ -152,6 +153,12 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   const lay = layoutPlot(plot, mode, opts.frame);
   if (!lay.ok) return errorSvg(w, h, lay.reason);
   const g = lay.g;
+  const analysis = analyzePlot(plot);
+  const displayArea = plot.area.value !== null
+    ? plot.area
+    : analysis.area
+      ? { ...plot.area, value: analysis.area.value }
+      : plot.area;
   const P0 = lay.points;
   const count = P0.length;
   const plotWidthPx = Math.max(...P0.map((p) => p.x)) - Math.min(...P0.map((p) => p.x));
@@ -236,10 +243,20 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   // ---- 7. area and plot number inside the plot ----
   const cx = P0.reduce((s, p) => s + p.x, 0) / count;
   const cy = P0.reduce((s, p) => s + p.y, 0) / count;
-  const areaText = areaLabel(plot.area);
+  const calculatedArea = plot.area.calculated === true || plot.area.value === null;
+  const areaText = plot.area.calculated
+    ? `${analysis.area?.quality === "exact" ? "CALC." : "EST."} ${areaLabel(displayArea)}`
+    : plot.area.value !== null
+    ? areaLabel(displayArea)
+    : analysis.area
+      ? `${analysis.area.quality === "exact" ? "CALC." : "EST."} ${areaLabel(displayArea)}`
+      : areaLabel(displayArea);
+  const areaOrigin = calculatedArea
+    ? analysis.area?.quality === "exact" ? "CALCULATED AREA · EXACT" : analysis.area ? "ESTIMATED AREA" : "AREA NOT AVAILABLE"
+    : "PLOT AREA";
   const areaSize = fitSize(areaText, F.area, chordWidth(P0, cy, plotWidthPx) * 0.86);
   if (detailed) {
-    parts.push(text(cx, cy - 35, "PLOT AREA", 17, { weight: 700, fill: S.mutedInk }));
+    parts.push(text(cx, cy - 35, areaOrigin, 17, { weight: 700, fill: S.mutedInk }));
     parts.push(text(cx, cy + 11, areaText, areaSize, { weight: 800 }));
   } else {
     parts.push(text(cx, cy, areaText, areaSize, { weight: 800 }));
@@ -279,7 +296,12 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
     if (plot.facing) rows.push({ label: "FACING", lines: [{ t: plot.facing.toUpperCase() }] });
     rows.push({
       label: "AREA",
-      lines: [{ t: areaLabel(plot.area) }, ...areaConversionLines(plot.area).map((t) => ({ t, muted: true }))],
+      lines: [
+        { t: areaText },
+        ...(calculatedArea && analysis.area ? [{ t: analysis.area.quality === "exact" ? "calculated from exact dimensions" : "estimate from representative shape", muted: true }] : []),
+        ...(plot.area.value !== null && analysis.area && Math.abs(plot.area.value - analysis.area.value) / analysis.area.value > 0.01 ? [{ t: `geometry check: ${analysis.area.value} ${String(analysis.area.unit).replace("sq_", "sq ")}`, muted: true }] : []),
+        ...areaConversionLines(displayArea).map((t) => ({ t, muted: true })),
+      ],
     });
     const lengths = g.edgeBoundary.map((b) => (b && b.length !== null ? toFeet(b.length, b.unit) : null));
     if (lengths.every((x) => x !== null)) {
@@ -287,14 +309,13 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
       const unit = g.edgeBoundary[0]?.unit ?? "ft";
       rows.push({ label: "PERIMETER", lines: [{ t: unit === "ft" ? fmtFtIn(total) : `${(total / 3.28084).toFixed(2)} m` }] });
     }
-    // Road frontage = the length of each side that touches a road, exactly as given.
+    rows.push({ label: "PLOT CLASSIFICATION", lines: [{ t: analysis.plotType }, { t: "based on marked road sides", muted: true }] });
+    // Each road-facing boundary is reported from the modeled boundary geometry.
     const frontage: Row["lines"] = [];
-    for (let i = 0; i < count; i++) {
-      const road = roadFor(g.edgeDirection[i]);
-      const bd = g.edgeBoundary[i];
-      if (!road || !bd || bd.length === null) continue;
-      frontage.push({ t: `${road.side.toUpperCase()}: ${fmtLength(bd.length, bd.unit)}` });
-      frontage.push({ t: road.width === null ? "road width not given" : `${n(road.width)} ${road.unit} road`, muted: true });
+    for (const frontageData of analysis.frontages) {
+      const road = roadFor(frontageData.side);
+      frontage.push({ t: `${frontageData.side.toUpperCase()}: ${fmtLength(frontageData.length, frontageData.unit)}` });
+      frontage.push({ t: !road || road.width === null ? "road width not given" : `${n(road.width)} ${road.unit} road`, muted: true });
     }
     if (frontage.length > 0) rows.push({ label: "ROAD FRONTAGE", lines: frontage });
     rows.push({

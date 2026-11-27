@@ -25,7 +25,7 @@ const AREA_LABEL: Record<string, string> = {
 
 export function areaLabel(area: PlotGeometry["area"]): string {
   if (area.value === null) return "AREA NOT VERIFIED";
-  const v = Number.isInteger(area.value) ? String(area.value) : area.value.toFixed(2);
+  const v = Number.isInteger(area.value) ? String(area.value) : area.value.toFixed(area.unit === "acre" ? 3 : 2).replace(/\.?0+$/, "");
   return `${v} ${AREA_LABEL[area.unit] ?? ""}`.trim();
 }
 

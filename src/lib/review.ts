@@ -5,8 +5,7 @@ import {
   type FormState, type Verification,
 } from "./form";
 import type { Issue } from "./validate";
-import { buildVertices, polygonArea, hasSelfIntersection } from "./geometry";
-import { sqFtToArea } from "./units";
+import { analyzePlot } from "./plotAnalysis";
 
 export type Level = "ok" | "review" | "must" | "missing" | "confirmed";
 
@@ -163,7 +162,11 @@ export function diffForms(draft: FormState, current: FormState): Correction[] {
 
 // The final, verified record: this is what Phase 6 will store.
 export function buildApprovedRecord(f: FormState, draft: FormState | null, approvedAt: string, terrainData?: PlotGeometry["terrain_data"]) {
-  const basePlot = PlotGeometry.parse(formToPlot(f, "verified"));
+  let basePlot = PlotGeometry.parse(formToPlot(f, "verified"));
+  if (!f.area.trim()) {
+    const calculated = analyzePlot(basePlot).area;
+    if (calculated) basePlot = PlotGeometry.parse({ ...basePlot, area: { ...basePlot.area, value: calculated.value, confidence: null, calculated: true } });
+  }
   const plot = terrainData ? PlotGeometry.parse({ ...basePlot, terrain_data: terrainData }) : basePlot;
   return {
     plot,
@@ -179,10 +182,7 @@ export const sideKeys = (f: FormState) =>
 
 // The area of the shape as drawn, in the unit chosen for "Area". null if the shape cannot be drawn.
 // This is a calculated, approximate number. It is never written into the form unless the lister asks for it.
-export function measuredArea(f: FormState): { value: number; text: string } | null {
-  const g = buildVertices(formToPlot(f));
-  if (!g.ok || hasSelfIntersection(g.vertices)) return null;
-  const v = sqFtToArea(polygonArea(g.vertices), f.areaUnit);
-  const value = v >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
-  return value > 0 ? { value, text: String(value) } : null;
+export function measuredArea(f: FormState): { value: number; text: string; quality: "exact" | "estimate" } | null {
+  const area = analyzePlot(formToPlot(f)).area;
+  return area ? { value: area.value, text: String(area.value), quality: area.quality } : null;
 }

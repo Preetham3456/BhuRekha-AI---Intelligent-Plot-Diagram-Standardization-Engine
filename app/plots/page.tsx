@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getSignedInUser } from "../../src/lib/supabase/server";
 import RerenderButton from "./RerenderButton";
 import SignOutButton from "../ui/SignOutButton";
+import { PlotGeometry } from "../../src/lib/schema";
+import { analyzePlot } from "../../src/lib/plotAnalysis";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,8 @@ export default async function PlotsPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(data ?? []).map((p) => {
             const g = p.verified_geometry as { plot_number?: string | null; zone?: string } | null;
+            const parsed = PlotGeometry.safeParse(p.verified_geometry);
+            const analysis = parsed.success ? analyzePlot(parsed.data) : null;
             return (
               <Link key={p.id} href={`/plots/${p.id}`}
                 className="block overflow-hidden rounded-xl border border-gray-200 bg-white hover:shadow">
@@ -55,6 +59,7 @@ export default async function PlotsPage() {
                     {g?.zone ?? "unverified"} <span aria-hidden="true">·</span>{" "}
                     <time dateTime={p.updated_at}>{new Date(p.updated_at).toLocaleDateString()}</time>
                   </p>
+                  {analysis?.cornerPlot && <span className="mt-2 inline-flex rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-900">Corner plot · {analysis.frontages.length} road sides</span>}
                 </div>
               </Link>
             );

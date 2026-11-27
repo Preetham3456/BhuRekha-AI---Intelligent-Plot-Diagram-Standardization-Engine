@@ -20,6 +20,7 @@ import DownloadDxfButton from "../ui/DownloadDxfButton";
 import TerrainViewer from "./TerrainViewer";
 import terrainFixture from "../../fixtures/demo-terrain.json";
 import { TerrainData } from "../../src/lib/schema";
+import { analyzePlot } from "../../src/lib/plotAnalysis";
 
 type Dir = (typeof DIRS)[number];
 
@@ -197,7 +198,11 @@ export default function CreatePage() {
   const items = useMemo(() => reviewItems(form), [form]);
   const state = verificationState(items, locked);
   const plot = useMemo(() => {
-    const base = formToPlot(form, state);
+    let base = formToPlot(form, state);
+    if (!form.area.trim()) {
+      const calculated = analyzePlot(base).area;
+      if (calculated) base = { ...base, area: { ...base.area, value: calculated.value, confidence: null, calculated: true } };
+    }
     return demoTerrainEnabled ? { ...base, terrain_data: DEMO_TERRAIN } : base;
   }, [form, state, demoTerrainEnabled]);
   const issues = useMemo(() => validatePlot(plot), [plot]);
@@ -206,6 +211,7 @@ export default function CreatePage() {
   const corrections = useMemo(() => (aiDraft ? diffForms(aiDraft, form) : []), [aiDraft, form]);
   const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
   const measured = useMemo(() => measuredArea(form), [form]);
+  const plotAnalysis = useMemo(() => analyzePlot(plot), [plot]);
   const typedArea = parseNum(form.area);
   const areaDiffers = measured !== null && (typedArea === null || Math.abs(typedArea - measured.value) / measured.value > 0.01);
 
@@ -394,7 +400,7 @@ export default function CreatePage() {
               {measured && (
                 <div className="-mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500" data-testid="measured-area">
                   <span>
-                    The shape measures about <b>{measured.text} {AREA_WORD[form.areaUnit]}</b> (calculated from the sides).
+                    {measured.quality === "exact" ? "Calculated from exact dimensions:" : "Estimated from representative geometry:"} <b>{measured.text} {AREA_WORD[form.areaUnit]}</b>.
                   </span>
                   {areaDiffers && (
                     <button type="button"
@@ -427,6 +433,29 @@ export default function CreatePage() {
                   })}
                 </div>
               </div>
+
+              <section className="rounded-lg border border-blue-200 bg-blue-50/60 p-3" aria-label="Automatic plot analysis" data-testid="plot-analysis">
+                <h2 className="text-sm font-bold text-blue-950">Automatic plot analysis</h2>
+                <div className="mt-2 grid gap-3 text-xs sm:grid-cols-3">
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-blue-800">Area</p>
+                    {plotAnalysis.area
+                      ? <p className="mt-1 font-semibold text-gray-900">{plotAnalysis.area.value} {AREA_WORD[plotAnalysis.area.unit]} <span className="font-normal text-gray-500">({plotAnalysis.area.quality === "exact" ? "exact dimensions" : "estimate"})</span></p>
+                      : <p className="mt-1 text-gray-600">Add valid side measurements to calculate.</p>}
+                  </div>
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-blue-800">Road frontage</p>
+                    {plotAnalysis.frontages.length > 0
+                      ? <ul className="mt-1 space-y-0.5 text-gray-800">{plotAnalysis.frontages.map((frontage) => <li key={frontage.side} className="capitalize"><b>{frontage.side}:</b> {frontage.length} {frontage.unit}{frontage.roadWidth === null ? " · road width unknown" : ` · ${frontage.roadWidth} ${frontage.roadUnit} road`}</li>)}</ul>
+                      : <p className="mt-1 text-gray-600">Mark road-facing sides to detect frontage.</p>}
+                  </div>
+                  <div>
+                    <p className="font-semibold uppercase tracking-wide text-blue-800">Plot type</p>
+                    <p className="mt-1 font-semibold text-gray-900">{plotAnalysis.plotType}</p>
+                    <p className="mt-0.5 text-gray-500">Based on roads marked on adjoining sides.</p>
+                  </div>
+                </div>
+              </section>
 
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Facing">
