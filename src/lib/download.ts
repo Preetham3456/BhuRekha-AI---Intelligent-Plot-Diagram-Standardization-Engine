@@ -19,6 +19,10 @@ export function downloadSvg(svg: string, filename: string) {
   saveBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), filename);
 }
 
+export function downloadDxf(dxf: string, filename: string) {
+  saveBlob(new Blob([dxf], { type: "application/dxf;charset=utf-8" }), filename);
+}
+
 export function downloadPng(svg: string, w: number, h: number, filename: string, scale = 2) {
   // give the SVG an explicit size so every browser draws it at the right resolution
   const sized = svg.replace("<svg ", `<svg width="${w}" height="${h}" `);

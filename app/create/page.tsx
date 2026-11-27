@@ -16,6 +16,7 @@ import { RawExtraction } from "../../src/lib/ai/rawExtraction";
 import { rawToForm } from "../../src/lib/ai/toForm";
 import PlotPreview from "./PlotPreview";
 import ReviewPanel from "./ReviewPanel";
+import DownloadDxfButton from "../ui/DownloadDxfButton";
 
 type Dir = (typeof DIRS)[number];
 
@@ -571,7 +572,7 @@ export default function CreatePage() {
                     {STATE_TEXT[state]}
                   </span>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-start gap-2">
                   <button disabled={!locked} onClick={() => downloadSvg(svg, `${baseName}-${mode}.svg`)}
                     title={locked ? "Download SVG" : "Approve the diagram first"}
                     className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
@@ -582,6 +583,7 @@ export default function CreatePage() {
                     className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
                     Download PNG
                   </button>
+                  <DownloadDxfButton plot={plot} disabled={!locked} />
                 </div>
               </div>
               <p className="mb-2 text-xs text-gray-500">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSignedInUser } from "../../../src/lib/supabase/server";
 import SignOutButton from "../../ui/SignOutButton";
+import DownloadDxfButton from "../../ui/DownloadDxfButton";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,11 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
               State: <b>{plot.verification_state}</b> <span aria-hidden="true">·</span> Style {plot.style_version} <span aria-hidden="true">·</span> Updated{" "}
               <time dateTime={plot.updated_at}>{new Date(plot.updated_at).toLocaleString()}</time>
             </p>
+            <section className="rounded-xl border border-blue-200 bg-white p-4">
+              <h2 className="text-sm font-bold">CAD drawing</h2>
+              <p className="my-2 text-xs text-gray-600">Editable DXF layers use local feet coordinates. This plot is marked {plot.verified_geometry?.geometry_mode === "exact" ? "exact dimensional geometry" : "representative geometry, not to scale"}; it is not georeferenced.</p>
+              <DownloadDxfButton plot={plot.verified_geometry} />
+            </section>
             {plot.svg_thumbnail && (
               <div className="rounded-xl border border-gray-200 bg-white p-3">
                 <h2 className="mb-2 text-sm font-bold">Thumbnail</h2>
