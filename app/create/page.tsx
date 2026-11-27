@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { styleV1 } from "../../src/design/styleV1";
+import { styleV2 } from "../../src/design/styleV2";
 import { renderPlot, type RenderMode } from "../../src/lib/render/renderPlot";
 import { validatePlot, type Severity } from "../../src/lib/validate";
 import {
@@ -187,7 +187,7 @@ export default function CreatePage() {
   const typedArea = parseNum(form.area);
   const areaDiffers = measured !== null && (typedArea === null || Math.abs(typedArea - measured.value) / measured.value > 0.01);
 
-  const { w, h } = styleV1.canvas[mode];
+  const { w, h } = styleV2.canvas[mode];
   const baseName = `plot-${safeName(form.plotNumber || "draft")}`;
   const three = form.shape === "three";
   const adjusted = form.vertices !== null;
@@ -416,7 +416,7 @@ export default function CreatePage() {
                 <Field label="Zone">
                   <select className={INPUT} value={form.zone}
                     onChange={(e) => change("zone", () => ({ zone: e.target.value as FormState["zone"] }))}>
-                    {Object.entries(styleV1.zones).map(([key, z]) => (
+                    {Object.entries(styleV2.zones).map(([key, z]) => (
                       <option key={key} value={key}>{z.name}</option>
                     ))}
                   </select>

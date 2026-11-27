@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Resvg } from "@resvg/resvg-js";
 import { renderPlot } from "./render/renderPlot";
-import { styleV1 } from "../design/styleV1";
+import { styleV2 } from "../design/styleV2";
 import type { PlotGeometry } from "./schema";
 
 const MODES = ["thumbnail", "detailed"] as const;
@@ -20,7 +20,7 @@ export async function renderAndStore(
     svgs[mode] = svg;
 
     const png = new Resvg(svg, {
-      fitTo: { mode: "width", value: styleV1.canvas[mode].w },
+      fitTo: { mode: "width", value: styleV2.canvas[mode].w * 2 },
       font: { loadSystemFonts: true, defaultFontFamily: "Arial" },
     })
       .render()

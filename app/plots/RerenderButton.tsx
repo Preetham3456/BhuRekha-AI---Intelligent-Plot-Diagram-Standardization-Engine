@@ -28,7 +28,7 @@ export default function RerenderButton() {
     <div className="mb-4 flex flex-wrap items-center gap-3">
       <button onClick={run} disabled={busy}
         className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-50">
-        Re-render all plots
+        Update my diagrams to Style V2
       </button>
       <span className="text-xs text-gray-600">{msg}</span>
     </div>

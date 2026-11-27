@@ -12,6 +12,7 @@ const COLOR = { error: "#B91C1C", warning: "#B45309", info: "#6B7280" } as const
 let cards = "";
 for (const name of names) {
   const plot = PlotGeometry.parse(JSON.parse(readFileSync(`fixtures/${name}.json`, "utf8")));
+  plot.style_version = "v2";
   for (const mode of ["thumbnail", "detailed"] as const) {
     writeFileSync(`output/${name}-${mode}.svg`, renderPlot(plot, { mode }));
   }
@@ -33,6 +34,6 @@ writeFileSync("output/index.html", `<!doctype html><html><head><meta charset="ut
 .pair{display:grid;grid-template-columns:1fr 1.5fr;gap:16px;align-items:start}
 .cap{margin:0 0 6px;font-size:13px;color:#6B7280;font-weight:bold}
 img{width:100%;height:auto;border:1px solid #eee} li{margin-bottom:4px;font-size:14px}</style></head>
-<body><h1>SellMyPlot diagrams (Style V1)</h1><div class="grid">${cards}</div></body></html>`);
+<body><h1>SellMyPlot diagrams (Style V2 · Technical Sheet)</h1><div class="grid">${cards}</div></body></html>`);
 
 console.log("Done. Open output/index.html in your browser.");

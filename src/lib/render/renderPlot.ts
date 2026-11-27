@@ -1,4 +1,4 @@
-import { styleV1 as S } from "../../design/styleV1";
+import { styleV2 as S } from "../../design/styleV2";
 import type { PlotGeometry } from "../schema";
 import { buildVertices, toFeet, type BuildResult } from "../geometry";
 import { n, fmtLength, fmtFtIn, areaLabel, areaConversionLines, escapeXml } from "../format";
@@ -10,14 +10,6 @@ type Row = { label: string; lines: { t: string; muted?: boolean }[]; swatch?: st
 
 const add = (a: P, b: P, k = 1): P => ({ x: a.x + b.x * k, y: a.y + b.y * k });
 const pt = (p: P) => `${n(p.x)},${n(p.y)}`;
-
-// choose dark or white text depending on background brightness
-function textOn(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? S.ink : "#FFFFFF";
-}
 
 // keep text upright when a side runs right-to-left
 function readableAngle(p1: P, p2: P): number {
@@ -182,7 +174,9 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   };
 
   const parts: string[] = [];
-  parts.push(`<rect width="${w}" height="${h}" fill="${S.bg}"/>`);
+  parts.push(`<rect width="${w}" height="${h}" fill="${S.paper}"/>`);
+  parts.push(`<rect x="12" y="12" width="${w - 24}" height="${h - 24}" fill="none" stroke="${S.ink}" stroke-width="1.5"/>`);
+  parts.push(`<defs><pattern id="road-hatch" width="12" height="12" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="12" stroke="#CBD5E1" stroke-width="3"/></pattern></defs>`);
 
   // ---- 4. roads (drawn first, behind the plot) ----
   for (let i = 0; i < count; i++) {
@@ -192,7 +186,10 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
     const nr = outward(a, b);
     const near = R.gap, far = R.gap + R.thickness;
     const quad = [add(a, nr, near), add(b, nr, near), add(b, nr, far), add(a, nr, far)];
-    parts.push(`<polygon points="${quad.map(pt).join(" ")}" fill="${S.road.fill}" stroke="${S.road.edge}" stroke-width="1"/>`);
+    parts.push(`<polygon points="${quad.map(pt).join(" ")}" fill="${S.road.fill}" stroke="${S.road.edge}" stroke-width="1.6"/>`);
+    parts.push(`<polygon points="${quad.map(pt).join(" ")}" fill="url(#road-hatch)" stroke="none"/>`);
+    const q1 = add(a, nr, near + R.thickness / 2), q2 = add(b, nr, near + R.thickness / 2);
+    parts.push(`<line x1="${n(q1.x)}" y1="${n(q1.y)}" x2="${n(q2.x)}" y2="${n(q2.y)}" stroke="${S.road.edge}" stroke-width="1.3" stroke-dasharray="16 12"/>`);
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const c = add(mid, nr, near + R.thickness / 2);
     const unit = road.unit === "ft" ? "FT" : "M";
@@ -201,7 +198,7 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
   }
 
   // ---- 5. plot polygon ----
-  parts.push(`<polygon points="${P0.map(pt).join(" ")}" fill="${zone.hex}" fill-opacity="${S.fillOpacity}" stroke="${zone.hex}" stroke-width="${S.line.boundary}" stroke-linejoin="round"/>`);
+  parts.push(`<polygon points="${P0.map(pt).join(" ")}" fill="${zone.hex}" fill-opacity="${S.fillOpacity}" stroke="${S.ink}" stroke-width="${S.line.boundary}" stroke-linejoin="round"/>`);
 
   // ---- 6. dimensions ----
   for (let i = 0; i < count; i++) {
@@ -219,16 +216,21 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
       const ea = add(a, nr, D.offset + D.extension), eb = add(b, nr, D.offset + D.extension);
       const tick = (p: P) => {
         const d = { x: u.x + nr.x, y: u.y + nr.y };
-        const s = add(p, d, -4), e = add(p, d, 4);
-        return `<line x1="${n(s.x)}" y1="${n(s.y)}" x2="${n(e.x)}" y2="${n(e.y)}" stroke="${S.ink}" stroke-width="1.4"/>`;
+        const s = add(p, d, -6), e = add(p, d, 6);
+        return `<line x1="${n(s.x)}" y1="${n(s.y)}" x2="${n(e.x)}" y2="${n(e.y)}" stroke="${S.ink}" stroke-width="1.8"/>`;
       };
       parts.push(`<line x1="${n(a.x)}" y1="${n(a.y)}" x2="${n(ea.x)}" y2="${n(ea.y)}" stroke="${S.mutedInk}" stroke-width="${S.line.extension}"/>`);
       parts.push(`<line x1="${n(b.x)}" y1="${n(b.y)}" x2="${n(eb.x)}" y2="${n(eb.y)}" stroke="${S.mutedInk}" stroke-width="${S.line.extension}"/>`);
-      parts.push(`<line x1="${n(a2.x)}" y1="${n(a2.y)}" x2="${n(b2.x)}" y2="${n(b2.y)}" stroke="${S.mutedInk}" stroke-width="${S.line.dimension}"/>`);
+      parts.push(`<line x1="${n(a2.x)}" y1="${n(a2.y)}" x2="${n(b2.x)}" y2="${n(b2.y)}" stroke="${S.ink}" stroke-width="${S.line.dimension}"/>`);
       parts.push(tick(a2), tick(b2));
     }
     const t = add(mid, nr, D.offset + D.labelOffset);
-    parts.push(text(t.x, t.y, fmtLength(bd.length, bd.unit), F.dim, { weight: 600, rotate: readableAngle(a, b) }));
+    const dimLabel = fmtLength(bd.length, bd.unit);
+    const labelW = Math.max(74, dimLabel.length * F.dim * 0.64 + 20);
+    const labelAngle = readableAngle(a, b);
+    const labelTransform = labelAngle ? ` transform="rotate(${n(labelAngle)} ${n(t.x)} ${n(t.y)})"` : "";
+    parts.push(`<rect x="${n(t.x - labelW / 2)}" y="${n(t.y - F.dim * 0.78)}" width="${n(labelW)}" height="${F.dim * 1.55}" fill="#FFFFFF"${labelTransform}/>`);
+    parts.push(text(t.x, t.y, dimLabel, F.dim, { weight: 700, rotate: readableAngle(a, b) }));
   }
 
   // ---- 7. area and plot number inside the plot ----
@@ -262,7 +264,8 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
       const sl = Math.hypot(sum.x, sum.y);
       const dir = sl > 1e-6 ? { x: sum.x / sl, y: sum.y / sl } : n2;
       const c = add(cur, dir, 26);
-      parts.push(`<circle cx="${n(c.x)}" cy="${n(c.y)}" r="10" fill="#FFFFFF" stroke="${S.ink}" stroke-width="1"/>`);
+      parts.push(`<circle cx="${n(cur.x)}" cy="${n(cur.y)}" r="5" fill="#FFFFFF" stroke="${S.ink}" stroke-width="2"/>`);
+      parts.push(`<circle cx="${n(c.x)}" cy="${n(c.y)}" r="13" fill="#FFFFFF" stroke="${S.ink}" stroke-width="1.6"/>`);
       parts.push(text(c.x, c.y, String.fromCharCode(65 + (i % 26)), F.corner, { weight: 700 }));
     }
 
@@ -302,9 +305,10 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
     const status = { verified: "Verified", needs_review: "Needs review", unverified: "Not verified" }[plot.verification_state];
     rows.push({ label: "DATA STATUS", lines: [{ t: status }] });
 
-    parts.push(`<rect x="${px}" y="${py}" width="${L.panelW}" height="${ph}" rx="10" fill="${S.panel.fill}" stroke="${S.panel.stroke}"/>`);
-    parts.push(text(px + 16, py + 24, "PLOT DETAILS", 13, { weight: 800, anchor: "start" }));
-    let y = py + 54;
+    parts.push(`<rect x="${px}" y="${py}" width="${L.panelW}" height="${ph}" fill="${S.panel.fill}" stroke="${S.panel.stroke}" stroke-width="1.5"/>`);
+    parts.push(text(px + 22, py + 32, "SCHEDULE OF INFORMATION", 17, { weight: 800, anchor: "start", fill: S.accent }));
+    parts.push(`<line x1="${px + 22}" y1="${py + 57}" x2="${px + L.panelW - 22}" y2="${py + 57}" stroke="${S.rule}" stroke-width="1.5"/>`);
+    let y = py + 88;
     for (const r of rows) {
       parts.push(text(px + 16, y, r.label, F.panelLabel, { weight: 700, fill: S.mutedInk, anchor: "start" }));
       let ly = y + 20;
@@ -316,20 +320,31 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
         parts.push(text(x, ly, ln.t, ln.muted ? 15 : F.panelValue, { weight: ln.muted ? 400 : 700, fill: ln.muted ? S.mutedInk : S.ink, anchor: "start" }));
         ly += 22;
       });
-      y = ly + 8;
+      y = ly + 12;
+      parts.push(`<line x1="${px + 22}" y1="${y - 5}" x2="${px + L.panelW - 22}" y2="${y - 5}" stroke="${S.rule}" stroke-width="0.9"/>`);
     }
   }
 
   // ---- 9. header: zone badge (left), north arrow (right) ----
-  const badgeH = F.badge + 16;
-  const badgeW = zone.name.length * (F.badge * 0.68) + 28;
-  const by = 16;
-  parts.push(`<rect x="${L.marginX}" y="${by}" width="${n(badgeW)}" height="${badgeH}" rx="${n(badgeH / 2)}" fill="${zone.hex}"/>`);
-  parts.push(text(L.marginX + badgeW / 2, by + badgeH / 2, zone.name, F.badge, { weight: 700, fill: textOn(zone.hex) }));
+  if (detailed) {
+    const plotTitle = plot.plot_number ? `PLOT ${plot.plot_number}` : "LAND PARCEL";
+    parts.push(text(L.marginX, 38, "SELLMYPLOT  /  TECHNICAL DRAWING", 17, { weight: 700, fill: S.accent, anchor: "start" }));
+    parts.push(text(L.marginX, 82, "PLOT PLAN", 36, { weight: 800, anchor: "start" }));
+    parts.push(text(L.marginX, 119, `${plotTitle}${plot.survey_number ? `   ·   SURVEY ${plot.survey_number}` : ""}`, 20, { weight: 600, fill: S.mutedInk, anchor: "start" }));
+    parts.push(`<line x1="${L.marginX}" y1="${L.headerH - 12}" x2="${w - L.marginX}" y2="${L.headerH - 12}" stroke="${S.ink}" stroke-width="1.8"/>`);
+  } else {
+    const badgeH = F.badge + 16;
+    const badgeW = zone.name.length * (F.badge * 0.68) + 28;
+    const by = 16;
+    parts.push(text(L.marginX, by + badgeH / 2, "PLOT PLAN", 20, { weight: 800, anchor: "start", fill: S.ink }));
+    const bx = w - L.marginX - badgeW;
+    parts.push(`<rect x="${n(bx)}" y="${by}" width="${n(badgeW)}" height="${badgeH}" rx="3" fill="#FFFFFF" stroke="${zone.hex}" stroke-width="2"/>`);
+    parts.push(text(bx + badgeW / 2, by + badgeH / 2, zone.name, F.badge, { weight: 700, fill: S.ink }));
+  }
 
-  const ax = w - L.marginX - 14;
-  const ay = 12;
-  const s = detailed ? 1.25 : 1;
+  const ax = detailed ? w - L.marginX - 28 : w - L.marginX - 14;
+  const ay = detailed ? 30 : 12;
+  const s = detailed ? 1.55 : 1;
   const northDeg = plot.north_direction_deg ?? 0;
   const spin = northDeg % 360 === 0 ? "" : ` transform="rotate(${n(northDeg)} 0 26)"`;
   parts.push(
@@ -342,11 +357,37 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
 
   // ---- 10. footer: facing (left); thumbnail also keeps a short honesty note (right) ----
   const fy = h - L.footerH / 2 + 4;
-  if (plot.facing) {
-    parts.push(text(L.marginX, fy, `${plot.facing.toUpperCase()} FACING`, F.footer, { weight: 700, anchor: "start" }));
-  }
-  if (!detailed && g.mode === "representative") {
-    parts.push(text(w - L.marginX, fy, "Representative sketch", F.caption, { fill: S.mutedInk, anchor: "end", italic: true }));
+  if (detailed) {
+    const footY = h - L.footerH + 18;
+    const col = (w - 2 * L.marginX) / 4;
+    const cells = [
+      ["DRAWING STATUS", plot.verification_state.toUpperCase()],
+      ["ZONE", zone.name],
+      ["FACING", plot.facing ? `${plot.facing.toUpperCase()} FACING` : "NOT PROVIDED"],
+      ["DRAWING SCALE", g.mode === "exact" ? "BAR SCALE  ·  FEET" : "SCHEMATIC  /  NOT TO SCALE"],
+    ];
+    cells.forEach(([label, value], i) => {
+      const x = L.marginX + col * i;
+      parts.push(text(x, footY, label, 13, { weight: 700, fill: S.mutedInk, anchor: "start" }));
+      parts.push(text(x, footY + 31, value, 16, { weight: 700, fill: i === 0 ? S.accent : S.ink, anchor: "start" }));
+      if (i === 3 && g.mode === "exact") {
+        const maxBar = Math.min(col - 32, 250);
+        const candidates = [200, 100, 50, 20, 10, 5, 2, 1];
+        const scaleFeet = candidates.find((length) => length * lay.frame.scale <= maxBar && length * lay.frame.scale >= 72) ?? 1;
+        const barWidth = Math.min(maxBar, scaleFeet * lay.frame.scale);
+        const segmentWidth = barWidth / 2;
+        const barY = footY + 60;
+        parts.push(`<rect x="${x}" y="${barY}" width="${n(segmentWidth)}" height="9" fill="${S.ink}"/><rect x="${n(x + segmentWidth)}" y="${barY}" width="${n(segmentWidth)}" height="9" fill="#FFFFFF" stroke="${S.ink}" stroke-width="1.3"/>`);
+        parts.push(text(x, barY + 20, "0", 13, { anchor: "start", fill: S.mutedInk }));
+        parts.push(text(x + barWidth, barY + 20, `${scaleFeet} FT`, 13, { anchor: "end", fill: S.mutedInk }));
+      }
+      if (i > 0) parts.push(`<line x1="${x - 18}" y1="${footY - 4}" x2="${x - 18}" y2="${h - 22}" stroke="${S.rule}" stroke-width="1"/>`);
+    });
+    parts.push(`<line x1="${L.marginX}" y1="${footY - 16}" x2="${w - L.marginX}" y2="${footY - 16}" stroke="${S.ink}" stroke-width="1.5"/>`);
+    parts.push(text(w - L.marginX, h - 32, `SELLMYPLOT  ·  ${S.version.toUpperCase()}`, 13, { weight: 700, fill: S.mutedInk, anchor: "end" }));
+  } else {
+    if (plot.facing) parts.push(text(L.marginX, fy, `${plot.facing.toUpperCase()} FACING`, F.footer, { weight: 700, anchor: "start" }));
+    if (g.mode === "representative") parts.push(text(w - L.marginX, fy, "Representative · not survey scale", F.caption, { fill: S.mutedInk, anchor: "end", italic: true }));
   }
 
   const title = escapeXml(`Plot ${plot.plot_number ?? ""} ${zone.name}`.trim());

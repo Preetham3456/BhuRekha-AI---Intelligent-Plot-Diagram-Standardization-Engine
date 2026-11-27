@@ -280,7 +280,7 @@ export function formToPlot(f: FormState, verification: Verification = "unverifie
     source_type: "manual",
     requires_review: requiresReview,
     verification_state: verification,
-    style_version: "v1",
+    style_version: "v2",
     overall_confidence: null,
   };
 }

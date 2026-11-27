@@ -1,5 +1,5 @@
 import { PlotGeometry } from "./schema";
-import { styleV1 } from "../design/styleV1";
+import { styleV2 } from "../design/styleV2";
 import {
   formToPlot, labelFor, relevantKeys, sideKey, DIRS,
   type FormState, type Verification,
@@ -47,7 +47,7 @@ export function fieldValue(f: FormState, key: string): string {
     case "facing":
       return plot.facing ? cap(plot.facing) : "";
     case "zone":
-      return plot.zone === "unverified" ? "Unverified" : cap(styleV1.zones[plot.zone].name.toLowerCase());
+      return plot.zone === "unverified" ? "Unverified" : cap(styleV2.zones[plot.zone].name.toLowerCase());
     case "plot_number":
       return plot.plot_number ?? "";
     case "survey_number":
