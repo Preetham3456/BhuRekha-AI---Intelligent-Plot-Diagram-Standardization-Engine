@@ -7,7 +7,7 @@ import { renderAndStore } from "../../../src/lib/renderAssets";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: Request) {
-  let body: any;
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
@@ -28,17 +28,17 @@ export async function POST(req: Request) {
   const input = {
     plot: parsed.data,
     corrections: Array.isArray(body.corrections) ? body.corrections : [],
-    source: body.source ?? "manual",
+    source: typeof body.source === "string" ? body.source : "manual",
     rawExtraction: body.rawExtraction,
-    model: body.model,
-    promptVersion: body.promptVersion,
+    model: typeof body.model === "string" ? body.model : undefined,
+    promptVersion: typeof body.promptVersion === "string" ? body.promptVersion : undefined,
   };
 
   try {
     let id: string;
     let version: number;
     if (body.plotId) {
-      id = body.plotId;
+      id = body.plotId as string;
       version = await saveNewVersion(supabase, id, input);
     } else {
       id = await savePlot(supabase, input);

@@ -52,3 +52,17 @@ export const RawExtraction = z.object({
 });
 
 export type RawExtractionT = z.infer<typeof RawExtraction>;
+
+// Step 1 of survey-sketch extraction: list detected parcel labels without inventing any.
+export const DetectedParcels = z.object({
+  parcels: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1),
+        note: z.string().nullable().optional(),
+      })
+    )
+    .default([]),
+});
+
+export type DetectedParcelsT = z.infer<typeof DetectedParcels>;

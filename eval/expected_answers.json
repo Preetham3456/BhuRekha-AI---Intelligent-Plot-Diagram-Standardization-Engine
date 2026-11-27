@@ -380,5 +380,249 @@
     "must_not": [
       "Treat the top of the page as north when the arrow points right"
     ]
+  },
+  {
+    "file": "sketch10_sale_deed_sample.jpg",
+    "name": "Sale deed sketch with stamp, neighbours, facing",
+    "sourceType": "sale_deed",
+    "tests": "Sale deed format with registration seal, non-road neighbours, and South road.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 118, "south": 116, "east": 76, "west": 77 },
+      "area": { "value": 994, "unit": "sq_yd" },
+      "facing": "south",
+      "zone": null,
+      "plot_number": "25",
+      "survey_number": "145 (PART)",
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 40, "unit": "ft" }],
+      "adjacent": {
+        "north": "Sy. No. 145 (PART)",
+        "south": null,
+        "east": "PARK AREA",
+        "west": "PLOT NO. 24"
+      }
+    },
+    "must_not": ["Put the road into south neighbour", "Read the seal as plot data", "Invent a zone"]
+  },
+  {
+    "file": "sketch11_survey_multiparcels.jpg",
+    "name": "Survey sketch (parcel 124/A)",
+    "sourceType": "survey",
+    "subjectParcel": "124/A",
+    "expectedParcels": ["124/A", "124/B", "125", "126/1"],
+    "tests": "Two-step survey extraction targeting 124/A without mixing 124/B or 125 dimensions.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 60, "south": 60, "east": 80, "west": 80 },
+      "area": { "value": 533, "unit": "sq_yd" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "124/A",
+      "survey_number": "124/A",
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 30, "unit": "ft" }],
+      "adjacent": { "north": "125", "south": null, "east": "124/B", "west": "OPEN GOVT LAND" }
+    }
+  },
+  {
+    "file": "sketch11_survey_multiparcels.jpg",
+    "name": "Survey sketch (parcel 126/1)",
+    "sourceType": "survey",
+    "subjectParcel": "126/1",
+    "tests": "Two-step survey extraction targeting 126/1 on the same multi-parcel sheet.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 90, "south": 90, "east": 155, "west": 155 },
+      "area": { "value": 1550, "unit": "sq_yd" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "126/1",
+      "survey_number": "126/1",
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 30, "unit": "ft" }],
+      "adjacent": { "north": "VILLAGE BOUNDARY", "south": null, "east": null, "west": "125, 124/B" }
+    }
+  },
+  {
+    "file": "sketch12_three_side_road.jpg",
+    "name": "Three-side road plot",
+    "sourceType": "rough_sketch",
+    "tests": "Three separate roads (south 40, west 30, east 25) and neighbour only on north.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 80, "south": 80, "east": 65, "west": 65 },
+      "area": { "value": 578, "unit": "sq_yd" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "105",
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [
+        { "side": "south", "width": 40, "unit": "ft" },
+        { "side": "west", "width": 30, "unit": "ft" },
+        { "side": "east", "width": 25, "unit": "ft" }
+      ],
+      "adjacent": { "north": "Plot 104", "south": null, "east": null, "west": null }
+    }
+  },
+  {
+    "file": "sketch13_sale_deed_guntha_commercial.jpg",
+    "name": "Sale deed with guntha, metres, commercial zone",
+    "sourceType": "sale_deed",
+    "tests": "Metric lengths, guntha area unit, explicit commercial zone, south facing.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "m",
+      "sides": { "north": 40, "south": 40, "east": 25, "west": 25 },
+      "area": { "value": 10, "unit": "guntha" },
+      "facing": "south",
+      "zone": "commercial",
+      "plot_number": null,
+      "survey_number": "89/B",
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 18, "unit": "m" }],
+      "adjacent": { "north": "Sy. No. 89/A", "south": null, "east": null, "west": null }
+    }
+  },
+  {
+    "file": "sketch14_rotated_north_180.jpg",
+    "name": "Rotated north 180 deg (south-up)",
+    "sourceType": "rough_sketch",
+    "tests": "North arrow points down (180 deg), so the bottom road is on the NORTH side.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 50, "south": 50, "east": 70, "west": 70 },
+      "area": { "value": 3500, "unit": "sq_ft" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "12",
+      "survey_number": null,
+      "north_direction_deg": 180,
+      "roads": [{ "side": "north", "width": 30, "unit": "ft" }],
+      "adjacent": { "north": null, "south": null, "east": null, "west": null }
+    }
+  },
+  {
+    "file": "sketch15_tapered_trapezoid.jpg",
+    "name": "Strongly tapered trapezoid",
+    "sourceType": "rough_sketch",
+    "tests": "North=40, South=70, East=85, West=85 with Park and Plot 60 neighbours.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 40, "south": 70, "east": 85, "west": 85 },
+      "area": { "value": 512, "unit": "sq_yd" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "61",
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 35, "unit": "ft" }],
+      "adjacent": { "north": "Park", "south": null, "east": null, "west": "Plot 60" }
+    }
+  },
+  {
+    "file": "sketch16_triangle_meters.jpg",
+    "name": "Triangular plot in metres",
+    "sourceType": "rough_sketch",
+    "tests": "Three sides in metres (south 22, east 18, west 15) and sq_m area.",
+    "expected": {
+      "shape": "three",
+      "length_unit": "m",
+      "sides": { "north": null, "south": 22, "east": 18, "west": 15 },
+      "area": { "value": 134, "unit": "sq_m" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "7A",
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 12, "unit": "m" }],
+      "adjacent": { "north": null, "south": null, "east": null, "west": null }
+    }
+  },
+  {
+    "file": "sketch17_missing_area_and_road_width.jpg",
+    "name": "Missing area and unmarked road width",
+    "sourceType": "rough_sketch",
+    "tests": "Area and road width are not written; must stay null instead of being calculated or guessed.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 45, "south": 45, "east": 60, "west": 60 },
+      "area": { "value": null, "unit": null },
+      "facing": null,
+      "zone": null,
+      "plot_number": null,
+      "survey_number": null,
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": null, "unit": null }],
+      "adjacent": { "north": null, "south": null, "east": null, "west": null }
+    },
+    "must_not": ["Calculate area as 2700 or 300", "Invent a road width"]
+  },
+  {
+    "file": "sketch18_sale_deed_mixed_use.jpg",
+    "name": "Sale deed with Mixed Use zone and West facing",
+    "sourceType": "sale_deed",
+    "tests": "Mixed Use zone, West road, West facing, Plot 108/B, Survey 210/2.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 65, "south": 65, "east": 55, "west": 55 },
+      "area": { "value": 3575, "unit": "sq_ft" },
+      "facing": "west",
+      "zone": "MIXED USE",
+      "plot_number": "108/B",
+      "survey_number": "210/2",
+      "north_direction_deg": 0,
+      "roads": [{ "side": "west", "width": 50, "unit": "ft" }],
+      "adjacent": { "north": null, "south": null, "east": "Plot 109", "west": null }
+    }
+  },
+  {
+    "file": "sketch19_survey_three_parcels.jpg",
+    "name": "Subdivision survey (parcel 52/2)",
+    "sourceType": "survey",
+    "subjectParcel": "52/2",
+    "expectedParcels": ["52/1", "52/2", "53"],
+    "tests": "Detect 3 parcels and extract middle parcel 52/2 with adjacent 52/1 and 53.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 50, "south": 50, "east": 80, "west": 80 },
+      "area": { "value": 444, "unit": "sq_yd" },
+      "facing": null,
+      "zone": null,
+      "plot_number": "52/2",
+      "survey_number": "52",
+      "north_direction_deg": 0,
+      "roads": [{ "side": "south", "width": 25, "unit": "ft" }],
+      "adjacent": { "north": null, "south": null, "east": "53", "west": "52/1" }
+    }
+  },
+  {
+    "file": "sketch20_gaj_north_270_agri.jpg",
+    "name": "Gaj unit, rotated north 270 deg, Agricultural zone",
+    "sourceType": "rough_sketch",
+    "tests": "Gaj unit preserved, Agricultural zone read, North points left (270 deg) so bottom road is on WEST.",
+    "expected": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": { "north": 60, "south": 60, "east": 90, "west": 90 },
+      "area": { "value": 600, "unit": "gaj" },
+      "facing": null,
+      "zone": "agricultural",
+      "plot_number": null,
+      "survey_number": null,
+      "north_direction_deg": 270,
+      "roads": [{ "side": "west", "width": 20, "unit": "ft" }],
+      "adjacent": { "north": null, "south": null, "east": null, "west": null }
+    }
   }
 ]

@@ -6,17 +6,20 @@ export default function AiTestPage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sourceType, setSourceType] = useState("rough_sketch");
+  const [subjectParcel, setSubjectParcel] = useState("");
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<string>("");
 
-  const run = async () => {
+  const run = async (action: "extract" | "detect") => {
     if (!file) return;
     setBusy(true);
-    setOut("Reading the sketch...");
+    setOut(action === "detect" ? "Scanning for parcels..." : "Reading the sketch...");
     try {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("sourceType", sourceType);
+      fd.append("action", action);
+      if (subjectParcel.trim()) fd.append("subjectParcel", subjectParcel.trim());
       const res = await fetch("/api/extract", { method: "POST", body: fd });
       const data = await res.json();
       setOut(JSON.stringify(data, null, 2));
@@ -49,7 +52,18 @@ export default function AiTestPage() {
             <option value="sale_deed">Sale deed</option>
             <option value="survey">Survey</option>
           </select>
-          <button onClick={run} disabled={!file || busy}
+          {sourceType === "survey" && (
+            <>
+              <input value={subjectParcel} onChange={(e) => setSubjectParcel(e.target.value)}
+                placeholder="Parcel (optional, e.g. 124/A)"
+                className="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm" />
+              <button onClick={() => run("detect")} disabled={!file || busy}
+                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-900 disabled:opacity-40">
+                Detect parcels
+              </button>
+            </>
+          )}
+          <button onClick={() => run("extract")} disabled={!file || busy}
             className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">
             Read with AI
           </button>

@@ -27,9 +27,13 @@ type SaveState =
 
 type AiStatus =
   | { status: "idle" }
+  | { status: "detecting" }
+  | { status: "selecting"; cached: boolean }
   | { status: "reading" }
   | { status: "done"; cached: boolean }
   | { status: "error"; message: string };
+
+type DetectedParcel = { label: string; note?: string | null };
 
 // What the real AI returned, kept so it can be stored untouched when the plot is approved.
 type AiInfo = { raw: unknown; model: string; promptVersion: string; sourceType: string };
@@ -70,6 +74,8 @@ export default function CreatePage() {
   const [sourceType, setSourceType] = useState("rough_sketch");
   const [aiStatus, setAiStatus] = useState<AiStatus>({ status: "idle" });
   const [aiInfo, setAiInfo] = useState<AiInfo | null>(null);
+  const [detectedParcels, setDetectedParcels] = useState<DetectedParcel[]>([]);
+  const [subjectParcel, setSubjectParcel] = useState("");
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
 
@@ -89,6 +95,8 @@ export default function CreatePage() {
     setSave({ status: "idle" });
     setAiInfo(null);
     setAiStatus({ status: "idle" });
+    setDetectedParcels([]);
+    setSubjectParcel("");
   };
 
   const loadPreset = (p: Preset) => {
@@ -103,13 +111,17 @@ export default function CreatePage() {
     startFresh();
   };
 
-  const runAi = async () => {
+  const runExtract = async (chosenParcel?: string) => {
     if (!aiFile) return;
+    const parcel = (chosenParcel ?? "").trim();
+    if (parcel) setSubjectParcel(parcel);
     setAiStatus({ status: "reading" });
     try {
       const fd = new FormData();
       fd.append("file", aiFile);
       fd.append("sourceType", sourceType);
+      fd.append("action", "extract");
+      if (parcel) fd.append("subjectParcel", parcel);
       const res = await fetch("/api/extract", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -129,6 +141,36 @@ export default function CreatePage() {
       setAiStatus({ status: "done", cached: !!data.cached });
     } catch (e) {
       setAiStatus({ status: "error", message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const runDetect = async () => {
+    if (!aiFile) return;
+    setAiStatus({ status: "detecting" });
+    try {
+      const fd = new FormData();
+      fd.append("file", aiFile);
+      fd.append("sourceType", sourceType);
+      fd.append("action", "detect");
+      const res = await fetch("/api/extract", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setAiStatus({ status: "error", message: data.message ?? "Could not scan parcels" });
+        return;
+      }
+      setDetectedParcels(Array.isArray(data.parcels) ? data.parcels : []);
+      setAiStatus({ status: "selecting", cached: !!data.cached });
+    } catch (e) {
+      setAiStatus({ status: "error", message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const runAi = async () => {
+    if (!aiFile) return;
+    if (sourceType === "survey") {
+      await runDetect();
+    } else {
+      await runExtract();
     }
   };
 
@@ -427,23 +469,76 @@ export default function CreatePage() {
                     const file = e.target.files?.[0] ?? null;
                     setAiFile(file);
                     setAiStatus({ status: "idle" });
+                    setDetectedParcels([]);
+                    setSubjectParcel("");
                     setSource(file ? { url: URL.createObjectURL(file), name: file.name } : null);
                   }} />
-                <select value={sourceType} onChange={(e) => setSourceType(e.target.value)}
+                <select value={sourceType} onChange={(e) => {
+                  setSourceType(e.target.value);
+                  setAiStatus({ status: "idle" });
+                  setDetectedParcels([]);
+                  setSubjectParcel("");
+                }}
                   className="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
                   <option value="rough_sketch">Rough sketch</option>
                   <option value="sale_deed">Sale deed</option>
                   <option value="survey">Survey</option>
                 </select>
-                <button onClick={runAi} disabled={!aiFile || aiStatus.status === "reading"}
+                <button onClick={runAi} disabled={!aiFile || aiStatus.status === "reading" || aiStatus.status === "detecting"}
                   className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40">
-                  {aiStatus.status === "reading" ? "Reading..." : "Read with AI"}
+                  {aiStatus.status === "detecting"
+                    ? "Finding parcels..."
+                    : aiStatus.status === "reading"
+                      ? "Reading..."
+                      : "Read with AI"}
                 </button>
               </div>
+              {aiStatus.status === "selecting" && (
+                <div className="mb-2 space-y-2 rounded border border-amber-300 bg-amber-50 p-3 text-xs" data-testid="parcel-picker">
+                  <p className="font-semibold text-amber-950">
+                    {detectedParcels.length > 0
+                      ? "Step 2: Select which parcel from this survey sketch to extract:"
+                      : "No distinct parcel labels were detected. Enter a parcel number below or extract the main plot."}
+                    {aiStatus.cached ? " (cached)" : ""}
+                  </p>
+                  {detectedParcels.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {detectedParcels.map((p) => (
+                        <button key={p.label} type="button" onClick={() => void runExtract(p.label)}
+                          className="rounded-full border border-amber-400 bg-white px-3 py-1 font-semibold text-gray-900 hover:bg-amber-100">
+                          {p.label}{p.note ? ` (${p.note})` : ""}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <input className={INPUT + " max-w-48"} placeholder="Or type parcel no. (e.g. 124/A)"
+                      value={subjectParcel} onChange={(e) => setSubjectParcel(e.target.value)} />
+                    <button type="button" disabled={!subjectParcel.trim()} onClick={() => void runExtract(subjectParcel)}
+                      className="rounded bg-gray-900 px-2.5 py-1.5 font-semibold text-white hover:bg-gray-700 disabled:opacity-40">
+                      Extract parcel
+                    </button>
+                    <button type="button" onClick={() => void runExtract()}
+                      className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-gray-700 hover:bg-gray-100">
+                      Extract main plot
+                    </button>
+                  </div>
+                </div>
+              )}
               {aiStatus.status === "done" && (
                 <p className="mb-2 text-xs font-semibold text-green-800" data-testid="ai-done">
-                  AI draft loaded{aiStatus.cached ? " (same image as before, no new AI request)" : ""}. Check every
+                  AI draft loaded{subjectParcel ? ` for parcel ${subjectParcel}` : ""}
+                  {aiStatus.cached ? " (same image as before, no new AI request)" : ""}. Check every
                   highlighted field below, correct anything wrong, then approve.
+                  {detectedParcels.length > 1 && (
+                    <>
+                      {" "}
+                      <button type="button" onClick={() => setAiStatus({ status: "selecting", cached: false })}
+                        className="underline">
+                        Pick another parcel
+                      </button>
+                    </>
+                  )}
                 </p>
               )}
               {aiStatus.status === "error" && (

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { RawExtraction } from "../src/lib/ai/rawExtraction";
-import { isBusyError } from "../src/lib/ai/extractPlot";
+import { RawExtraction, DetectedParcels } from "../src/lib/ai/rawExtraction";
+import { isBusyError, AiTimeoutError } from "../src/lib/ai/extractPlot";
+import { buildUserPrompt, buildDetectPrompt } from "../src/lib/ai/prompts";
 
 describe("RawExtraction", () => {
   it("accepts a normal AI reply", () => {
@@ -38,12 +39,53 @@ describe("RawExtraction", () => {
 });
 
 describe("isBusyError", () => {
-  it("detects overload and rate-limit errors", () => {
+  it("detects overload, rate-limit, and timeout errors", () => {
     expect(isBusyError({ status: 503 })).toBe(true);
     expect(isBusyError({ status: 429 })).toBe(true);
+    expect(isBusyError(new AiTimeoutError("AI request timed out"))).toBe(true);
     expect(isBusyError(new Error('{"error":{"code":503,"status":"UNAVAILABLE"}}'))).toBe(true);
   });
   it("does not treat other errors as busy", () => {
     expect(isBusyError(new Error("API key not valid"))).toBe(false);
+  });
+});
+
+describe("DetectedParcels", () => {
+  it("accepts a list of detected parcel labels", () => {
+    const r = DetectedParcels.safeParse({
+      parcels: [
+        { label: "124/A", note: "top-left" },
+        { label: "124/B", note: null },
+      ],
+    });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.parcels).toHaveLength(2);
+  });
+
+  it("accepts an empty parcel list", () => {
+    const r = DetectedParcels.safeParse({ parcels: [] });
+    expect(r.success).toBe(true);
+  });
+
+  it("rejects blank parcel labels", () => {
+    const r = DetectedParcels.safeParse({ parcels: [{ label: "   " }] });
+    expect(r.success).toBe(false);
+  });
+});
+
+describe("prompt builders", () => {
+  it("includes source guidance, subject parcel, and repair hint when provided", () => {
+    const p = buildUserPrompt("survey", "missing sides", "124/A");
+    expect(p).toContain("Source type: survey");
+    expect(p).toContain('Subject parcel to extract: "124/A"');
+    expect(p).toContain("missing sides");
+
+    const deedPrompt = buildUserPrompt("sale_deed");
+    expect(deedPrompt).toContain("sale deed sketch");
+  });
+
+  it("builds detect prompt with optional hint", () => {
+    expect(buildDetectPrompt()).toContain("parcel/survey/plot labels");
+    expect(buildDetectPrompt("bad json")).toContain("bad json");
   });
 });
