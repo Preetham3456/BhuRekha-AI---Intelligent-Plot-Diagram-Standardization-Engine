@@ -1,0 +1,3806 @@
+[
+  {
+    "file": "sketch1_neat_rectangle.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "600",
+        "got": "600",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "42",
+        "got": "42",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "186/A",
+        "got": "186/A",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 90,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 90,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 600,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "42",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "186/A",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 40,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch2_trapezoid_neighbours.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "550",
+        "got": "550",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "17",
+        "got": "17",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "55/2",
+        "got": "55/2",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Open land",
+        "got": "Open Land",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "Plot 18",
+        "got": "Plot 18",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "Plot 16",
+        "got": "Plot 16",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 90,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 90,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 550,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "17",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "55/2",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 30,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "Open Land",
+        "south": null,
+        "east": "Plot 18",
+        "west": "Plot 16"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch3_messy_handwritten.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "58",
+        "got": "58",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "58",
+        "got": "58",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "258",
+        "got": "258",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "9",
+        "got": "9",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.east.width",
+        "expected": "20",
+        "got": "20",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 40,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 40,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 58,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 58,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 258,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "9",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "east",
+          "width": 20,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch4_corner_two_roads.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "444",
+        "got": "444",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "8",
+        "got": "8",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "road.east.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Plot 9",
+        "got": "Plot 9",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "Plot 7",
+        "got": "Plot 7",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 80,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 80,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 444,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "8",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 40,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        },
+        {
+          "side": "east",
+          "width": 30,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "Plot 9",
+        "south": null,
+        "east": null,
+        "west": "Plot 7"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch5_missing_info.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "null",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "null",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "null",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "null",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "road.width (side unknowable)",
+        "expected": "20",
+        "got": "20",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 40,
+          "confidence": 0.5
+        },
+        "south": {
+          "value": 40,
+          "confidence": 0.5
+        },
+        "east": {
+          "value": 70,
+          "confidence": 0.5
+        },
+        "west": {
+          "value": 70,
+          "confidence": 0.5
+        }
+      },
+      "area": {
+        "value": null,
+        "unit": null,
+        "confidence": 0
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": null,
+        "confidence": 0
+      },
+      "roads": [
+        {
+          "side": "west",
+          "width": 20,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.5
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": [
+        "sides.north",
+        "sides.south",
+        "sides.east",
+        "sides.west",
+        "north_direction_deg",
+        "roads"
+      ]
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch6_metres_north_facing.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "m",
+        "got": "m",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "12",
+        "got": "12",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "12",
+        "got": "12",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "20",
+        "got": "20",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "20",
+        "got": "20",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "240",
+        "got": "240",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_m",
+        "got": "sq_m",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "north",
+        "got": "north",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "14",
+        "got": "14",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "33/1",
+        "got": "33/1",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.north.width",
+        "expected": "9",
+        "got": "9",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "m",
+      "sides": {
+        "north": {
+          "value": 12,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 12,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 20,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 20,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 240,
+        "unit": "sq_m",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": "north",
+        "confidence": 0.95
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "14",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "33/1",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "north",
+          "width": 9,
+          "unit": "m",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch7_triangle.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "three",
+        "got": "three",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "110",
+        "got": "110",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "21",
+        "got": "21",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "three",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": null,
+          "confidence": 0
+        },
+        "south": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 40,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 110,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "21",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 30,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": [
+        "sides.north"
+      ]
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch8_distractors_zone_facing.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "55",
+        "got": "55",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "55",
+        "got": "55",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "100",
+        "got": "100",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "100",
+        "got": "100",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "611",
+        "got": "611",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "east",
+        "got": "east",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "residential",
+        "got": "RESIDENTIAL",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "77/3",
+        "got": "77/3",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.east.width",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Plot 31",
+        "got": "PL.NO. 31",
+        "ok": false
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "Plot 29",
+        "got": "PL.NO. 29",
+        "ok": false
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "Park",
+        "got": "PARK",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 55,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 55,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 100,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 100,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 611,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": "east",
+        "confidence": 0.95
+      },
+      "zone": {
+        "value": "RESIDENTIAL",
+        "confidence": 0.95
+      },
+      "plot_number": {
+        "value": "30",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "77/3",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "east",
+          "width": 40,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "PL.NO. 31",
+        "south": "PL.NO. 29",
+        "east": null,
+        "west": "PARK"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch9_rotated_north.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "70",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "70",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "2100",
+        "got": "2100",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_ft",
+        "got": "sq_ft",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "3",
+        "got": "3",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "road.east.width",
+        "expected": "25",
+        "got": "25",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 30,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 30,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 70,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 70,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 2100,
+        "unit": "sq_ft",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "3",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 90,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "east",
+          "width": 25,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.9
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch10_sale_deed_sample.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "118",
+        "got": "118",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "116",
+        "got": "116",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "76",
+        "got": "76",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "77",
+        "got": "77",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "994",
+        "got": "994",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "south",
+        "got": "south",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "25",
+        "got": "25",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "145 (PART)",
+        "got": "145 (PART)",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Sy. No. 145 (PART)",
+        "got": "Sy. No. 145 (PART)",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "PARK AREA",
+        "got": "PARK AREA",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "PLOT NO. 24",
+        "got": "PLOT NO. 24",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 118,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 116,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 76,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 77,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 994,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": "south",
+        "confidence": 0.95
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "25",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "145 (PART)",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 40,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "Sy. No. 145 (PART)",
+        "south": null,
+        "east": "PARK AREA",
+        "west": "PLOT NO. 24"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch11_survey_multiparcels.jpg",
+    "subjectParcel": "124/A",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "533",
+        "got": "533",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "124/A",
+        "got": "null",
+        "ok": false
+      },
+      {
+        "field": "survey_number",
+        "expected": "124/A",
+        "got": "124/A",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "125",
+        "got": "125",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "124/B",
+        "got": "124/B",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "OPEN GOVT LAND",
+        "got": "OPEN GOVT LAND",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 80,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 80,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 533,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": "124/A",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 30,
+          "unit": "ft",
+          "name": "VILLAGE ROAD",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "125",
+        "south": null,
+        "east": "124/B",
+        "west": "OPEN GOVT LAND"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4",
+    "detectedParcels": [
+      "125",
+      "124/A",
+      "124/B",
+      "126/1"
+    ]
+  },
+  {
+    "file": "sketch11_survey_multiparcels.jpg",
+    "subjectParcel": "126/1",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "155",
+        "got": "155",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "155",
+        "got": "155",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "1550",
+        "got": "1550",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "126/1",
+        "got": "null",
+        "ok": false
+      },
+      {
+        "field": "survey_number",
+        "expected": "126/1",
+        "got": "126/1",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "VILLAGE BOUNDARY",
+        "got": "VILLAGE BOUNDARY",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "125, 124/B",
+        "got": "125 & 124/B",
+        "ok": false
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 90,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 90,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 155,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 155,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 1550,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": "126/1",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 30,
+          "unit": "ft",
+          "name": "VILLAGE ROAD",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "VILLAGE BOUNDARY",
+        "south": null,
+        "east": null,
+        "west": "125 & 124/B"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch12_three_side_road.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "65",
+        "got": "65",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "65",
+        "got": "65",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "578",
+        "got": "578",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "south",
+        "ok": false
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "105",
+        "got": "105",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "road.west.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "road.east.width",
+        "expected": "25",
+        "got": "25",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Plot 104",
+        "got": "Plot 104",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 80,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 80,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 65,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 65,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 578,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": "south",
+        "confidence": 0.9
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "105",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 40,
+          "unit": "ft",
+          "name": "MAIN ROAD",
+          "confidence": 0.95
+        },
+        {
+          "side": "west",
+          "width": 30,
+          "unit": "ft",
+          "name": "ROAD",
+          "confidence": 0.95
+        },
+        {
+          "side": "east",
+          "width": 25,
+          "unit": "ft",
+          "name": "LANE",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "Plot 104",
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch13_sale_deed_guntha_commercial.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "m",
+        "got": "m",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "25",
+        "got": "25",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "25",
+        "got": "25",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "10",
+        "got": "10",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "guntha",
+        "got": "guntha",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "south",
+        "got": "south",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "commercial",
+        "got": "COMMERCIAL",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "89/B",
+        "got": "Sy. No. 89/B",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "18",
+        "got": "18",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Sy. No. 89/A",
+        "got": "Sy. No. 89/A",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "m",
+      "sides": {
+        "north": {
+          "value": 40,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 40,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 25,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 25,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 10,
+        "unit": "guntha",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": "south",
+        "confidence": 0.95
+      },
+      "zone": {
+        "value": "COMMERCIAL",
+        "confidence": 0.95
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": "Sy. No. 89/B",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 18,
+          "unit": "m",
+          "name": "HIGHWAY",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "Sy. No. 89/A",
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch14_rotated_north_180.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "70",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "70",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "3500",
+        "got": "3500",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_ft",
+        "got": "sq_ft",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "12",
+        "got": "12",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "180",
+        "got": "180",
+        "ok": true
+      },
+      {
+        "field": "road.north.width",
+        "expected": "30",
+        "got": "30",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 70,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 70,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 3500,
+        "unit": "sq_ft",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "12",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 180,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "north",
+          "width": 30,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch15_tapered_trapezoid.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "40",
+        "got": "40",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "70",
+        "got": "70",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "85",
+        "got": "85",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "85",
+        "got": "85",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "512",
+        "got": "512",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "61",
+        "got": "61",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "35",
+        "got": "35",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "Park",
+        "got": "Park",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "Plot 60",
+        "got": "Plot 60",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 40,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 70,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 85,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 85,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 512,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "61",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 35,
+          "unit": "ft",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": "Park",
+        "south": null,
+        "east": null,
+        "west": "Plot 60"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch16_triangle_meters.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "three",
+        "got": "three",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "m",
+        "got": "m",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "22",
+        "got": "22",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "18",
+        "got": "18",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "15",
+        "got": "15",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "134",
+        "got": "134",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_m",
+        "got": "sq_m",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "7A",
+        "got": "7A",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "12",
+        "got": "12",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "three",
+      "length_unit": "m",
+      "sides": {
+        "north": {
+          "value": null,
+          "confidence": 0
+        },
+        "south": {
+          "value": 22,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 18,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 15,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 134,
+        "unit": "sq_m",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "7A",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 12,
+          "unit": "m",
+          "name": null,
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": [
+        "sides.north"
+      ]
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch17_missing_area_and_road_width.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "45",
+        "got": "45",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "45",
+        "got": "45",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 45,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 45,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 60,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": null,
+        "unit": null,
+        "confidence": 0
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": null,
+          "unit": null,
+          "name": null,
+          "confidence": 0.9
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": [
+        "roads[0].width"
+      ]
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch18_sale_deed_mixed_use.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "65",
+        "got": "65",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "65",
+        "got": "65",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "55",
+        "got": "55",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "55",
+        "got": "55",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "3575",
+        "got": "3575",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_ft",
+        "got": "sq_ft",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "west",
+        "got": "west",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "MIXED USE",
+        "got": "MIXED USE",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "108/B",
+        "got": "108/B",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "210/2",
+        "got": "210/2",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.west.width",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "Plot 109",
+        "got": "Plot 109",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 65,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 65,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 55,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 55,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 3575,
+        "unit": "sq_ft",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": "west",
+        "confidence": 0.95
+      },
+      "zone": {
+        "value": "MIXED USE",
+        "confidence": 0.95
+      },
+      "plot_number": {
+        "value": "108/B",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "210/2",
+        "confidence": 0.95
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "west",
+          "width": 50,
+          "unit": "ft",
+          "name": "AVENUE ROAD",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": "Plot 109",
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  },
+  {
+    "file": "sketch19_survey_three_parcels.jpg",
+    "subjectParcel": "52/2",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "50",
+        "got": "50",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "80",
+        "got": "80",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "444",
+        "got": "444",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "sq_yd",
+        "got": "sq_yd",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "52/2",
+        "got": "52/2",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "52",
+        "got": "52",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "0",
+        "got": "0",
+        "ok": true
+      },
+      {
+        "field": "road.south.width",
+        "expected": "25",
+        "got": "25",
+        "ok": true
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "53",
+        "got": "53",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "52/1",
+        "got": "52/1",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 50,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 80,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 80,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 444,
+        "unit": "sq_yd",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": null,
+        "confidence": 0
+      },
+      "plot_number": {
+        "value": "52/2",
+        "confidence": 0.95
+      },
+      "survey_number": {
+        "value": "52",
+        "confidence": 0.9
+      },
+      "north_direction_deg": {
+        "value": 0,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 25,
+          "unit": "ft",
+          "name": "25 FT PANCHAYAT ROAD",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": "53",
+        "west": "52/1"
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4",
+    "detectedParcels": [
+      "52/1",
+      "52/2",
+      "53"
+    ]
+  },
+  {
+    "file": "sketch20_gaj_north_270_agri.jpg",
+    "rows": [
+      {
+        "field": "shape",
+        "expected": "four",
+        "got": "four",
+        "ok": true
+      },
+      {
+        "field": "length_unit",
+        "expected": "ft",
+        "got": "ft",
+        "ok": true
+      },
+      {
+        "field": "side.north",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.south",
+        "expected": "60",
+        "got": "60",
+        "ok": true
+      },
+      {
+        "field": "side.east",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "side.west",
+        "expected": "90",
+        "got": "90",
+        "ok": true
+      },
+      {
+        "field": "area.value",
+        "expected": "600",
+        "got": "600",
+        "ok": true
+      },
+      {
+        "field": "area.unit",
+        "expected": "gaj",
+        "got": "gaj",
+        "ok": true
+      },
+      {
+        "field": "facing",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "zone",
+        "expected": "agricultural",
+        "got": "AGRICULTURAL",
+        "ok": true
+      },
+      {
+        "field": "plot_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "survey_number",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "north_deg",
+        "expected": "270",
+        "got": "270",
+        "ok": true
+      },
+      {
+        "field": "road.west.width",
+        "expected": "20",
+        "got": "null",
+        "ok": false
+      },
+      {
+        "field": "adjacent.north",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.south",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.east",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      },
+      {
+        "field": "adjacent.west",
+        "expected": "null",
+        "got": "null",
+        "ok": true
+      }
+    ],
+    "raw": {
+      "shape": "four",
+      "length_unit": "ft",
+      "sides": {
+        "north": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "south": {
+          "value": 60,
+          "confidence": 0.95
+        },
+        "east": {
+          "value": 90,
+          "confidence": 0.95
+        },
+        "west": {
+          "value": 90,
+          "confidence": 0.95
+        }
+      },
+      "area": {
+        "value": 600,
+        "unit": "gaj",
+        "confidence": 0.95
+      },
+      "facing": {
+        "value": null,
+        "confidence": 0
+      },
+      "zone": {
+        "value": "AGRICULTURAL",
+        "confidence": 0.95
+      },
+      "plot_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "survey_number": {
+        "value": null,
+        "confidence": 0
+      },
+      "north_direction_deg": {
+        "value": 270,
+        "confidence": 0.95
+      },
+      "roads": [
+        {
+          "side": "south",
+          "width": 20,
+          "unit": "ft",
+          "name": "KACHA ROAD",
+          "confidence": 0.95
+        }
+      ],
+      "adjacent": {
+        "north": null,
+        "south": null,
+        "east": null,
+        "west": null
+      },
+      "requires_review": []
+    },
+    "model": "gemini-3.5-flash-lite",
+    "promptVersion": "v4"
+  }
+]

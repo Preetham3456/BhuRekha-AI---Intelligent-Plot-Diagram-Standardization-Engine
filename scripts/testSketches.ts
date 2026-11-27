@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import sharp from "sharp";
 import { extractPlot } from "../src/lib/ai/extractPlot";
+
+loadEnvConfig(process.cwd());
 
 const dir = path.join(process.cwd(), "eval", "samples");
 const only = process.argv[2]; // optional: part of a file name, e.g. "sketch1"

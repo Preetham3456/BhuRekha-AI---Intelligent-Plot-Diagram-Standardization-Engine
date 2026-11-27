@@ -51,10 +51,15 @@ export async function POST(req: Request) {
     try {
       render = await renderAndStore(supabase, id, parsed.data, version);
     } catch (e) {
-      renderError = String(e);
+      console.error("Plot saved but its diagrams could not be rendered", e);
+      renderError = "render_failed";
     }
     return NextResponse.json({ ok: true, id, version, render, renderError });
   } catch (e) {
-    return NextResponse.json({ ok: false, message: String(e) }, { status: 500 });
+    console.error("Saving verified plot failed", e);
+    return NextResponse.json(
+      { ok: false, message: "The database could not be reached. Check the Supabase project URL and status, then try again." },
+      { status: 500 }
+    );
   }
 }

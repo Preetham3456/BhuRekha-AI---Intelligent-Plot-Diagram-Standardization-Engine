@@ -317,7 +317,7 @@ export default function CreatePage() {
 
               <div>
                 <h2 className="mb-1 text-sm font-bold">Sides</h2>
-                <p className="mb-2 text-xs text-gray-500">
+              <p className="mb-2 text-xs text-gray-500">
                   The neighbour box is optional and appears in the detailed view only. Fill it in only if the
                   document or lister states it, for example Plot 41 or Open land.
                 </p>
@@ -458,9 +458,10 @@ export default function CreatePage() {
             {/* read a sketch with the AI */}
             <div className="rounded-xl border border-gray-200 bg-white p-4">
               <h2 className="mb-1 text-sm font-bold">Read a sketch with AI (optional)</h2>
-              <p className="mb-2 text-xs text-gray-500">
+                <p className="mb-2 text-xs text-gray-500">
                 The AI fills the form. Anything unclear is left empty and highlighted for you to check.
-                Use made-up or anonymized sketches only: on the free tier, Google may use uploads to improve its products.
+                Use fictional or anonymized sketches while testing.{" "}
+                <Link href="/privacy" className="font-semibold underline">Read how uploaded documents are handled.</Link>
               </p>
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload original image"
@@ -542,7 +543,7 @@ export default function CreatePage() {
                 </p>
               )}
               {aiStatus.status === "error" && (
-                <p className="mb-2 text-xs text-red-700" data-testid="ai-error">
+                <p className="mb-2 text-xs text-red-700" role="alert" data-testid="ai-error">
                   {aiStatus.message} You can still fill in the form by hand.
                 </p>
               )}
@@ -597,11 +598,13 @@ export default function CreatePage() {
             <div className={"rounded-xl border p-4 " + (locked ? "border-green-300 bg-green-50" : "border-gray-200 bg-white")}>
               {locked ? (
                 <div className="space-y-2">
-                  <p className="text-sm font-bold text-green-800">Approved and locked</p>
+                  <p className="text-sm font-bold text-green-800">
+                    {save.status === "error" ? "Approved here, but not saved" : "Approved and locked"}
+                  </p>
                   <p className="text-xs text-green-800">
                     Approved {new Date(approvedAt!).toLocaleString()}. Downloads are now available.
                   </p>
-                  {save.status === "saving" && <p className="text-xs text-gray-600">Saving to database...</p>}
+                  {save.status === "saving" && <p className="text-xs text-gray-600" role="status" aria-live="polite">Saving to database...</p>}
                   {save.status === "saved" && (
                     <p className="text-xs font-semibold text-green-800" data-testid="save-ok">
                       Saved to database (id {save.id.slice(0, 8)}, version {save.version ?? 1}).
@@ -613,15 +616,22 @@ export default function CreatePage() {
                     </p>
                   )}
                   {save.status === "saved" && save.renderError && (
-                    <p className="text-xs text-red-700">Data saved, but images failed: {save.renderError}</p>
+                    <p className="text-xs text-red-700" role="alert">
+                      Data was saved, but its diagrams could not be generated. Use Re-render all plots on Saved plots and try again.
+                    </p>
                   )}
                   {save.status === "error" && (
-                    <p className="text-xs text-red-700" data-testid="save-error">
-                      Not saved: {save.message}{" "}
-                      <button onClick={() => void saveRecord(approvedAt!)} className="font-semibold underline">
-                        Try again
-                      </button>
-                    </p>
+                    <div className="space-y-1" role="alert" data-testid="save-error">
+                      <p className="text-xs text-red-700">
+                        The diagram is approved, but it was not saved to Saved plots. {save.message}{" "}
+                        <button onClick={() => void saveRecord(approvedAt!)} className="font-semibold underline">
+                          Try again
+                        </button>
+                      </p>
+                      <p className="text-xs text-gray-600">
+                        Check that the Supabase project is active and its URL is correct. Download the approved JSON before leaving this page.
+                      </p>
+                    </div>
                   )}
                   <div className="flex flex-wrap gap-2">
                     <button onClick={exportApproved}
@@ -642,7 +652,7 @@ export default function CreatePage() {
                       className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500">
                       Approve diagram
                     </button>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-500" aria-live="polite">
                       {canApprove ? "Everything checks out. Approving locks the data and unlocks downloads." : "Fix these before approving:"}
                     </span>
                   </div>

@@ -1,22 +1,22 @@
-# SellMyPlot AI Evaluation Summary (2026-11-27T12-21-44-540Z)
+# SellMyPlot AI Evaluation Summary (2026-11-27T15-16-50-007Z)
 
 - **Cases evaluated:** 21
-- **Overall field exact-match accuracy:** 367/381 (96%)
-- **Non-fabrication score (null kept when missing):** 117/121 (97%)
+- **Overall field exact-match accuracy:** 366/381 (96%)
+- **Non-fabrication score (null kept when missing):** 116/121 (96%)
 - **Average `requires_review` flags per plot:** 0.5
 
 ## Per-case results
 | Sample | Source Type | Score | Accuracy | Flagged |
 | --- | --- | --- | --- | --- |
 | sketch1_neat_rectangle.jpg | rough_sketch | 18/18 | 100% | 0 |
-| sketch2_trapezoid_neighbours.jpg | rough_sketch | 18/18 | 100% | 0 |
-| sketch3_messy_handwritten.jpg | rough_sketch | 18/18 | 100% | 0 |
-| sketch4_corner_two_roads.jpg | rough_sketch | 19/19 | 100% | 0 |
-| sketch5_missing_info.jpg | rough_sketch | 18/18 | 100% | 6 |
+| sketch2_trapezoid_neighbours.jpg | rough_sketch | 17/18 | 94% | 0 |
+| sketch3_messy_handwritten.jpg | rough_sketch | 17/18 | 94% | 0 |
+| sketch4_corner_two_roads.jpg | rough_sketch | 18/19 | 95% | 0 |
+| sketch5_missing_info.jpg | rough_sketch | 18/18 | 100% | 5 |
 | sketch6_metres_north_facing.jpg | rough_sketch | 18/18 | 100% | 0 |
-| sketch7_triangle.jpg | rough_sketch | 18/18 | 100% | 0 |
+| sketch7_triangle.jpg | rough_sketch | 16/18 | 89% | 1 |
 | sketch8_distractors_zone_facing.jpg | rough_sketch | 18/18 | 100% | 0 |
-| sketch9_rotated_north.jpg | rough_sketch | 12/18 | 67% | 0 |
+| sketch9_rotated_north.jpg | rough_sketch | 13/18 | 72% | 0 |
 | sketch10_sale_deed_sample.jpg | sale_deed | 18/18 | 100% | 0 |
 | sketch11_survey_multiparcels.jpg [124/A] | survey | 17/18 | 94% | 0 |
 | sketch11_survey_multiparcels.jpg [126/1] | survey | 16/18 | 89% | 0 |
@@ -24,11 +24,11 @@
 | sketch13_sale_deed_guntha_commercial.jpg | sale_deed | 18/18 | 100% | 0 |
 | sketch14_rotated_north_180.jpg | rough_sketch | 18/18 | 100% | 0 |
 | sketch15_tapered_trapezoid.jpg | rough_sketch | 18/18 | 100% | 0 |
-| sketch16_triangle_meters.jpg | rough_sketch | 18/18 | 100% | 1 |
+| sketch16_triangle_meters.jpg | rough_sketch | 17/18 | 94% | 1 |
 | sketch17_missing_area_and_road_width.jpg | rough_sketch | 18/18 | 100% | 3 |
 | sketch18_sale_deed_mixed_use.jpg | sale_deed | 18/18 | 100% | 0 |
 | sketch19_survey_three_parcels.jpg [52/2] | survey | 18/18 | 100% | 0 |
-| sketch20_gaj_north_270_agri.jpg | rough_sketch | 13/18 | 72% | 1 |
+| sketch20_gaj_north_270_agri.jpg | rough_sketch | 17/18 | 94% | 0 |
 
 ## Per-field accuracy
 | Field | Correct | Total | Accuracy |
@@ -37,15 +37,15 @@
 | length_unit | 21 | 21 | 100% |
 | side.north | 19 | 21 | 90% |
 | side.south | 19 | 21 | 90% |
-| side.east | 19 | 21 | 90% |
-| side.west | 19 | 21 | 90% |
+| side.east | 20 | 21 | 95% |
+| side.west | 20 | 21 | 95% |
 | area.value | 21 | 21 | 100% |
 | area.unit | 21 | 21 | 100% |
 | facing | 21 | 21 | 100% |
 | zone | 21 | 21 | 100% |
-| plot_number | 21 | 21 | 100% |
+| plot_number | 17 | 21 | 81% |
 | survey_number | 19 | 21 | 90% |
-| north_deg | 20 | 21 | 95% |
+| north_deg | 21 | 21 | 100% |
 | road.south.width | 13 | 13 | 100% |
 | adjacent.north | 21 | 21 | 100% |
 | adjacent.south | 21 | 21 | 100% |

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
 import sharp from "sharp";
 import { extractPlot, detectParcels } from "../src/lib/ai/extractPlot";
 import type { RawExtractionT } from "../src/lib/ai/rawExtraction";
@@ -28,6 +29,7 @@ interface ExpectedCase {
 }
 
 const root = process.cwd();
+loadEnvConfig(root);
 const samplesDir = path.join(root, "eval", "samples");
 const answers = JSON.parse(
   fs.readFileSync(path.join(root, "eval", "expected_answers.json"), "utf8")

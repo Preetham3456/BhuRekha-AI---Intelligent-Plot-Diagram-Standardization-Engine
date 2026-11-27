@@ -105,6 +105,10 @@ export async function POST(req: Request) {
     if (e instanceof AiConfigError) {
       return NextResponse.json({ ok: false, message: e.message }, { status: 500 });
     }
-    return NextResponse.json({ ok: false, message: "AI request failed: " + String(e) }, { status: 500 });
+    console.error("AI extraction failed", e);
+    return NextResponse.json(
+      { ok: false, message: "The AI request failed. Try again, or enter the plot details manually." },
+      { status: 500 }
+    );
   }
 }

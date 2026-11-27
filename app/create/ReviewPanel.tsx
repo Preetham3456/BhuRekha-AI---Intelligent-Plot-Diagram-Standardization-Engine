@@ -28,7 +28,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-bold">Review</h2>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-500" aria-live="polite">
           {blocking > 0
             ? `${blocking} item${blocking > 1 ? "s" : ""} must be fixed or confirmed before approval`
             : review > 0

@@ -23,19 +23,27 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
   return (
     <main className="min-h-screen bg-gray-50 p-4 text-gray-900 md:p-6">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Saved plot</h1>
           <Link href="/plots" className="text-sm text-gray-500 underline">All plots</Link>
         </div>
 
-        {error && <p className="text-red-700">Could not load: {error.message}</p>}
-        {!error && !plot && <p className="text-gray-500">Plot not found.</p>}
+        {error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">Could not load this plot. Check the database setup and try again.</p>}
+        {!error && !plot && (
+          <section className="rounded-xl border border-gray-200 bg-white p-6">
+            <h2 className="text-lg font-bold">Plot not found</h2>
+            <p className="mt-2 text-sm text-gray-600">The link may be old, or this plot may have been removed.</p>
+            <Link href="/plots" className="mt-4 inline-flex rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-50">
+              Browse saved plots
+            </Link>
+          </section>
+        )}
 
         {plot && (
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
-              State: <b>{plot.verification_state}</b> · Style {plot.style_version} · Updated{" "}
-              {new Date(plot.updated_at).toLocaleString()}
+              State: <b>{plot.verification_state}</b> <span aria-hidden="true">·</span> Style {plot.style_version} <span aria-hidden="true">·</span> Updated{" "}
+              <time dateTime={plot.updated_at}>{new Date(plot.updated_at).toLocaleString()}</time>
             </p>
             {plot.svg_thumbnail && (
               <div className="rounded-xl border border-gray-200 bg-white p-3">
@@ -53,11 +61,15 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
             )}
             <div className="rounded-xl border border-gray-200 bg-white p-3">
               <h2 className="mb-2 text-sm font-bold">Versions</h2>
-              <ul className="text-sm">
-                {(versions ?? []).map((v) => (
-                  <li key={v.version}>Version {v.version}: {new Date(v.created_at).toLocaleString()}</li>
-                ))}
-              </ul>
+              {(versions ?? []).length === 0 ? (
+                <p className="text-sm text-gray-500">No version history is available.</p>
+              ) : (
+                <ol className="space-y-1 text-sm">
+                  {(versions ?? []).map((v) => (
+                    <li key={v.version}>Version {v.version}: <time dateTime={v.created_at}>{new Date(v.created_at).toLocaleString()}</time></li>
+                  ))}
+                </ol>
+              )}
             </div>
           </div>
         )}

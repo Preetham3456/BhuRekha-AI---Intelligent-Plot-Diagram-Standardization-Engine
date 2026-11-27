@@ -15,6 +15,7 @@ export async function GET() {
     });
     return NextResponse.json({ ok: true, model, reply: res.text });
   } catch (e) {
-    return NextResponse.json({ ok: false, message: String(e) }, { status: 500 });
+    console.error("Gemini connection check failed", e);
+    return NextResponse.json({ ok: false, message: "Could not reach the configured AI model." }, { status: 502 });
   }
 }

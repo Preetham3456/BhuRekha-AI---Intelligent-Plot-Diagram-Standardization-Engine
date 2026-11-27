@@ -15,7 +15,7 @@ export default async function PlotsPage() {
   return (
     <main className="min-h-screen bg-gray-50 p-4 text-gray-900 md:p-6">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Saved plots</h1>
           <div className="flex gap-4 text-sm text-gray-500 underline">
             <Link href="/create">New plot</Link>
@@ -23,9 +23,15 @@ export default async function PlotsPage() {
           </div>
         </div>
         <RerenderButton />
-        {error && <p className="text-red-700">Could not load plots: {error.message}</p>}
+        {error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">Could not load saved plots. Check the database setup and try again.</p>}
         {!error && (data ?? []).length === 0 && (
-          <p className="text-gray-500">Nothing saved yet. Approve a plot on the Create page first.</p>
+          <section className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+            <h2 className="text-lg font-bold">No saved plots yet</h2>
+            <p className="mt-2 text-sm text-gray-600">Create a plot, review the details, and approve it to see it here.</p>
+            <Link href="/create" className="mt-4 inline-flex rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700">
+              Create your first plot
+            </Link>
+          </section>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -43,7 +49,8 @@ export default async function PlotsPage() {
                 <div className="p-3 text-sm">
                   <p className="font-semibold">Plot {g?.plot_number || "(no number)"}</p>
                   <p className="text-xs text-gray-500">
-                    {g?.zone ?? "unverified"} · {new Date(p.updated_at).toLocaleString()}
+                    {g?.zone ?? "unverified"} <span aria-hidden="true">·</span>{" "}
+                    <time dateTime={p.updated_at}>{new Date(p.updated_at).toLocaleDateString()}</time>
                   </p>
                 </div>
               </Link>
