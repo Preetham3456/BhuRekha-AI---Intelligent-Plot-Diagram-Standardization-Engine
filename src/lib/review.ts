@@ -162,8 +162,9 @@ export function diffForms(draft: FormState, current: FormState): Correction[] {
 }
 
 // The final, verified record: this is what Phase 6 will store.
-export function buildApprovedRecord(f: FormState, draft: FormState | null, approvedAt: string) {
-  const plot = PlotGeometry.parse(formToPlot(f, "verified"));
+export function buildApprovedRecord(f: FormState, draft: FormState | null, approvedAt: string, terrainData?: PlotGeometry["terrain_data"]) {
+  const basePlot = PlotGeometry.parse(formToPlot(f, "verified"));
+  const plot = terrainData ? PlotGeometry.parse({ ...basePlot, terrain_data: terrainData }) : basePlot;
   return {
     plot,
     corrections: draft ? diffForms(draft, f) : [],

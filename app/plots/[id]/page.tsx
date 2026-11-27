@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getSignedInUser } from "../../../src/lib/supabase/server";
 import SignOutButton from "../../ui/SignOutButton";
 import DownloadDxfButton from "../../ui/DownloadDxfButton";
+import TerrainViewer from "../../create/TerrainViewer";
+import { PlotGeometry } from "../../../src/lib/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +24,8 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
     .select("version, created_at")
     .eq("plot_id", id)
     .order("version", { ascending: false });
+
+  const geometry = plot ? PlotGeometry.safeParse(plot.verified_geometry) : null;
 
   return (
     <main className="min-h-screen bg-gray-50 p-4 text-gray-900 md:p-6">
@@ -49,6 +53,7 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
               State: <b>{plot.verification_state}</b> <span aria-hidden="true">·</span> Style {plot.style_version} <span aria-hidden="true">·</span> Updated{" "}
               <time dateTime={plot.updated_at}>{new Date(plot.updated_at).toLocaleString()}</time>
             </p>
+            {geometry?.success && geometry.data.terrain_data && <TerrainViewer plot={geometry.data} />}
             <section className="rounded-xl border border-blue-200 bg-white p-4">
               <h2 className="text-sm font-bold">CAD drawing</h2>
               <p className="my-2 text-xs text-gray-600">Editable DXF layers use local feet coordinates. This plot is marked {plot.verified_geometry?.geometry_mode === "exact" ? "exact dimensional geometry" : "representative geometry, not to scale"}; it is not georeferenced.</p>

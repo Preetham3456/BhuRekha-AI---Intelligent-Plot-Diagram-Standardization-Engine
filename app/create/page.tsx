@@ -17,6 +17,9 @@ import { rawToForm } from "../../src/lib/ai/toForm";
 import PlotPreview from "./PlotPreview";
 import ReviewPanel from "./ReviewPanel";
 import DownloadDxfButton from "../ui/DownloadDxfButton";
+import TerrainViewer from "./TerrainViewer";
+import terrainFixture from "../../fixtures/demo-terrain.json";
+import { TerrainData } from "../../src/lib/schema";
 
 type Dir = (typeof DIRS)[number];
 
@@ -51,6 +54,7 @@ const STATE_BADGE = {
   unverified: "bg-gray-200 text-gray-700",
 } as const;
 const STATE_TEXT = { verified: "Verified", needs_review: "Needs review", unverified: "Not verified" } as const;
+const DEMO_TERRAIN = TerrainData.parse(terrainFixture);
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -64,6 +68,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export default function CreatePage() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [mode, setMode] = useState<RenderMode>("thumbnail");
+  const [demoTerrainEnabled, setDemoTerrainEnabled] = useState(false);
+  const [view3d, setView3d] = useState(false);
   const [aiDraft, setAiDraft] = useState<FormState | null>(null); // the AI draft (real or simulated), kept to log corrections
   const [approvedAt, setApprovedAt] = useState<string | null>(null);
   const [source, setSource] = useState<{ url: string; name: string } | null>(null);
@@ -98,12 +104,24 @@ export default function CreatePage() {
     setAiStatus({ status: "idle" });
     setDetectedParcels([]);
     setSubjectParcel("");
+    setDemoTerrainEnabled(false);
+    setView3d(false);
   };
 
   const loadPreset = (p: Preset) => {
     setForm(p.form);
     setAiDraft(p.ai ? p.form : null);
     startFresh();
+  };
+
+  const loadTerrainDemo = () => {
+    const rectangle = PRESETS.find((preset) => preset.label === "Rectangle");
+    if (!rectangle) return;
+    setForm(rectangle.form);
+    setAiDraft(null);
+    startFresh();
+    setDemoTerrainEnabled(true);
+    setView3d(true);
   };
 
   const clearAll = () => {
@@ -178,7 +196,10 @@ export default function CreatePage() {
   // ---- everything below is calculated from the form ----
   const items = useMemo(() => reviewItems(form), [form]);
   const state = verificationState(items, locked);
-  const plot = useMemo(() => formToPlot(form, state), [form, state]);
+  const plot = useMemo(() => {
+    const base = formToPlot(form, state);
+    return demoTerrainEnabled ? { ...base, terrain_data: DEMO_TERRAIN } : base;
+  }, [form, state, demoTerrainEnabled]);
   const issues = useMemo(() => validatePlot(plot), [plot]);
   const block = blockers(items, issues);
   const canApprove = !locked && block.items.length === 0 && block.errors.length === 0;
@@ -216,7 +237,7 @@ export default function CreatePage() {
   const saveRecord = async (at: string) => {
     setSave({ status: "saving" });
     try {
-      const rec = buildApprovedRecord(form, aiDraft, at);
+      const rec = buildApprovedRecord(form, aiDraft, at, demoTerrainEnabled ? DEMO_TERRAIN : undefined);
       const res = await fetch("/api/plots", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -255,7 +276,7 @@ export default function CreatePage() {
 
   const exportApproved = () => {
     if (!approvedAt) return;
-    downloadJson(buildApprovedRecord(form, aiDraft, approvedAt), `${baseName}-approved.json`);
+    downloadJson(buildApprovedRecord(form, aiDraft, approvedAt, demoTerrainEnabled ? DEMO_TERRAIN : undefined), `${baseName}-approved.json`);
   };
 
   return (
@@ -284,6 +305,10 @@ export default function CreatePage() {
               {p.label} (simulated)
             </button>
           ))}
+          <button type="button" onClick={loadTerrainDemo}
+            className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-900 hover:bg-emerald-100">
+            3D terrain demo
+          </button>
           <button onClick={clearAll}
             className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm text-gray-500 hover:bg-gray-100">
             Clear all
@@ -572,7 +597,18 @@ export default function CreatePage() {
                     {STATE_TEXT[state]}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-start gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {plot.terrain_data ? (
+                    <div className="inline-flex overflow-hidden rounded-lg border border-emerald-300" aria-label="Plot view mode">
+                      {(["2d", "3d"] as const).map((view) => <button key={view} type="button" onClick={() => setView3d(view === "3d")}
+                        className={"px-3 py-1.5 text-sm font-semibold " + ((view === "3d") === view3d ? "bg-emerald-800 text-white" : "bg-white text-emerald-900 hover:bg-emerald-50")}>
+                        {view.toUpperCase()}
+                      </button>)}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-gray-500">2D view · add terrain data to enable 3D</span>
+                  )}
+                  <div className="flex flex-wrap items-start gap-2">
                   <button disabled={!locked} onClick={() => downloadSvg(svg, `${baseName}-${mode}.svg`)}
                     title={locked ? "Download SVG" : "Approve the diagram first"}
                     className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
@@ -584,6 +620,7 @@ export default function CreatePage() {
                     Download PNG
                   </button>
                   <DownloadDxfButton plot={plot} disabled={!locked} />
+                  </div>
                 </div>
               </div>
               <p className="mb-2 text-xs text-gray-500">
@@ -592,8 +629,13 @@ export default function CreatePage() {
                   : "Detailed: the full diagram for the listing page. Every dimension, corner letters, neighbours and plot details."}
                 {!locked && " Drag the orange dots to reshape the plot."}
               </p>
-              <PlotPreview plot={plot} mode={mode} editable={!locked}
-                onVertices={(v) => setForm((f) => withVertices(f, v))} />
+              {view3d && plot.terrain_data
+                ? <TerrainViewer plot={plot} />
+                : <PlotPreview plot={plot} mode={mode} editable={!locked}
+                    onVertices={(v) => setForm((f) => withVertices(f, v))} />}
+              {plot.terrain_data?.source === "demo" && !locked && (
+                <button type="button" className="mt-2 text-xs text-gray-500 underline" onClick={() => { setDemoTerrainEnabled(false); setView3d(false); }}>Remove demo terrain and return to 2D</button>
+              )}
             </div>
 
             {/* approve bar */}

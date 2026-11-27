@@ -11,6 +11,15 @@ export const AreaUnit = z.enum([
   "sq_ft", "sq_yd", "sq_m", "acre", "guntha", "cent", "gaj",
 ]);
 
+export const TerrainData = z.object({
+  source: z.enum(["demo", "survey"]),
+  title: z.string().min(1),
+  horizontal_unit: LenUnit,
+  vertical_unit: LenUnit,
+  // Elevation samples on an evenly spaced grid spanning the plot's local bounds.
+  elevations: z.array(z.array(z.number()).min(2).max(80)).min(2).max(80),
+});
+
 export const Boundary = z.object({
   id: z.string(),
   length: z.number().positive().nullable(),
@@ -44,6 +53,7 @@ export const PlotGeometry = z.object({
   boundaries: z.array(Boundary),
   angles_deg: z.array(z.number()).nullable(),
   vertices: z.array(z.object({ x: z.number(), y: z.number() })).nullable(),
+  terrain_data: TerrainData.nullable().optional(),
   geometry_mode: z.enum(["exact", "representative"]),
   roads: z.array(Road),
   source_type: z.enum(["sale_deed", "survey", "rough_sketch", "cad", "manual"]),
