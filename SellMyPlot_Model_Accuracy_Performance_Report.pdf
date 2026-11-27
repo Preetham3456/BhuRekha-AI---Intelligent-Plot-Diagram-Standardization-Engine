@@ -1,0 +1,485 @@
+%PDF-1.4
+%SellMyPlot report
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3962 >>
+stream
+0.027 0.522 0.400 rg 0 828.89 595.28 13 re f
+0.031 0.498 0.404 rg BT /F2 9 Tf 1 0 0 1 44.00 790.89 Tm (SELLMYPLOT  |  UPDATED EVALUATION REPORT) Tj ET
+0.063 0.169 0.271 rg BT /F2 29 Tf 1 0 0 1 44.00 718.89 Tm (AI model accuracy) Tj ET
+0.063 0.169 0.271 rg BT /F2 29 Tf 1 0 0 1 44.00 681.89 Tm (and performance) Tj ET
+0.384 0.455 0.541 rg BT /F1 12 Tf 1 0 0 1 44.00 655.89 Tm (A refreshed evidence-based view of document extraction after Phase 8.) Tj ET
+0.384 0.455 0.541 rg BT /F1 8 Tf 1 0 0 1 44.00 622.89 Tm (Prepared 28 Nov 2026  |  Latest retained run: 27 Nov 2026, 20:46 IST) Tj ET
+0.941 0.969 0.961 rg 44 517.89 247 80 re f
+0.847 0.914 0.894 RG .7 w 44 517.89 247 80 re S
+0.031 0.498 0.404 rg BT /F2 24 Tf 1 0 0 1 58.00 560.89 Tm (96%) Tj ET
+0.098 0.227 0.345 rg BT /F2 9 Tf 1 0 0 1 132.00 571.89 Tm (Exact field match) Tj ET
+0.322 0.400 0.478 rg BT /F1 8 Tf 1 0 0 1 132.00 552.89 Tm (366 of 381 evaluated fields) Tj ET
+0.941 0.969 0.961 rg 304 517.89 247 80 re f
+0.847 0.914 0.894 RG .7 w 304 517.89 247 80 re S
+0.031 0.498 0.404 rg BT /F2 24 Tf 1 0 0 1 318.00 560.89 Tm (96%) Tj ET
+0.098 0.227 0.345 rg BT /F2 9 Tf 1 0 0 1 392.00 571.89 Tm (Missing-value preservation) Tj ET
+0.322 0.400 0.478 rg BT /F1 8 Tf 1 0 0 1 392.00 552.89 Tm (116 of 121 expected nulls stayed null) Tj ET
+0.941 0.969 0.961 rg 44 420.89 247 80 re f
+0.847 0.914 0.894 RG .7 w 44 420.89 247 80 re S
+0.031 0.498 0.404 rg BT /F2 24 Tf 1 0 0 1 58.00 463.89 Tm (21) Tj ET
+0.098 0.227 0.345 rg BT /F2 9 Tf 1 0 0 1 132.00 474.89 Tm (Extraction cases) Tj ET
+0.322 0.400 0.478 rg BT /F1 8 Tf 1 0 0 1 132.00 455.89 Tm (20 anonymized source images) Tj ET
+0.941 0.969 0.961 rg 304 420.89 247 80 re f
+0.847 0.914 0.894 RG .7 w 304 420.89 247 80 re S
+0.031 0.498 0.404 rg BT /F2 24 Tf 1 0 0 1 318.00 463.89 Tm (0.5) Tj ET
+0.098 0.227 0.345 rg BT /F2 9 Tf 1 0 0 1 392.00 474.89 Tm (Review flags per case) Tj ET
+0.322 0.400 0.478 rg BT /F1 8 Tf 1 0 0 1 392.00 455.89 Tm (Average fields flagged for human review) Tj ET
+0.949 0.969 0.976 rg 44 288.89 507 108 re f
+0.039 0.592 0.455 rg 44 288.89 4 108 re f
+0.098 0.227 0.345 rg BT /F2 9 Tf 1 0 0 1 59.00 373.89 Tm (WHAT THE SCORE MEANS) Tj ET
+0.267 0.341 0.416 rg BT /F1 9 Tf 1 0 0 1 59.00 353.89 Tm (Exact agreement with hand-labeled values across rough sketches, sale-deed sketches, and) Tj ET
+0.267 0.341 0.416 rg BT /F1 9 Tf 1 0 0 1 59.00 340.89 Tm (survey drawings. This small benchmark is not a guarantee for unseen documents or a) Tj ET
+0.267 0.341 0.416 rg BT /F1 9 Tf 1 0 0 1 59.00 327.89 Tm (survey-grade accuracy claim.) Tj ET
+1.000 0.973 0.910 rg 44 132.89 507 141 re f
+0.851 0.608 0.141 rg 44 132.89 4 141 re f
+0.431 0.306 0.071 rg BT /F2 9 Tf 1 0 0 1 59.00 250.89 Tm (PROMPT FRESHNESS LIMITATION) Tj ET
+0.353 0.298 0.192 rg BT /F1 8.7 Tf 1 0 0 1 59.00 231.19 Tm (The saved run used Gemini 3.5 Flash Lite with prompt tag v5. A later prompt amendment) Tj ET
+0.353 0.298 0.192 rg BT /F1 8.7 Tf 1 0 0 1 59.00 218.99 Tm (was committed after the run, while the tag remained v5. These figures are the latest) Tj ET
+0.353 0.298 0.192 rg BT /F1 8.7 Tf 1 0 0 1 59.00 206.79 Tm (retained benchmark, but have not been re-measured against the exact current prompt text.) Tj ET
+0.353 0.298 0.192 rg BT /F1 8.7 Tf 1 0 0 1 59.00 194.59 Tm (An evaluation rerun was blocked by automatic review because it would upload sample) Tj ET
+0.353 0.298 0.192 rg BT /F1 8.7 Tf 1 0 0 1 59.00 182.39 Tm (images to Gemini without specific authorization.) Tj ET
+0.384 0.455 0.541 rg BT /F1 8 Tf 1 0 0 1 44.00 96.89 Tm (Post-Phase-8 additions such as accounts, geometric analysis, CAD/DXF export, and) Tj ET
+0.384 0.455 0.541 rg BT /F1 8 Tf 1 0 0 1 44.00 84.89 Tm (terrain viewing are outside this AI extraction score.) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 36.89 m 551 36.89 l S
+0.443 0.502 0.588 rg BT /F1 7 Tf 1 0 0 1 44.00 20.89 Tm (SellMyPlot project report  |  Benchmark snapshot: 27 Nov 2026) Tj ET
+0.443 0.502 0.588 rg BT /F2 8 Tf 1 0 0 1 515.00 19.89 Tm (1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 10937 >>
+stream
+0.031 0.498 0.404 rg BT /F2 8 Tf 1 0 0 1 44.00 805.89 Tm (SELLMYPLOT  /  MODEL EVALUATION) Tj ET
+0.031 0.498 0.404 rg BT /F2 8 Tf 1 0 0 1 44.00 777.89 Tm (MEASURED RESULTS) Tj ET
+0.063 0.169 0.271 rg BT /F2 20 Tf 1 0 0 1 44.00 749.89 Tm (Field accuracy by document type) Tj ET
+0.851 0.894 0.914 RG 0.8 w 44 736.89 m 551 736.89 l S
+0.851 0.894 0.914 RG 0.8 w 44 36.89 m 551 36.89 l S
+0.443 0.502 0.588 rg BT /F1 7 Tf 1 0 0 1 44.00 20.89 Tm (Source: saved evaluation records dated 27 Nov 2026) Tj ET
+0.443 0.502 0.588 rg BT /F2 8 Tf 1 0 0 1 516.00 19.89 Tm (2) Tj ET
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 44.00 713.89 Tm (DOCUMENT GROUP) Tj ET
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 260.00 713.89 Tm (CASES) Tj ET
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 340.00 713.89 Tm (MATCHED FIELDS) Tj ET
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 465.00 713.89 Tm (EXACT MATCH) Tj ET
+0.090 0.231 0.337 RG 1 w 44 704.89 m 551 704.89 l S
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 44.00 686.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 260.00 686.89 Tm (9) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 340.00 686.89 Tm (153 / 163) Tj ET
+0.031 0.498 0.404 rg BT /F2 9 Tf 1 0 0 1 465.00 686.89 Tm (94%) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 678.89 m 551 678.89 l S
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 44.00 661.89 Tm (sale_deed) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 260.00 661.89 Tm (3) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 340.00 661.89 Tm (54 / 54) Tj ET
+0.031 0.498 0.404 rg BT /F2 9 Tf 1 0 0 1 465.00 661.89 Tm (100%) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 653.89 m 551 653.89 l S
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 44.00 636.89 Tm (survey) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 260.00 636.89 Tm (3) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 340.00 636.89 Tm (51 / 54) Tj ET
+0.031 0.498 0.404 rg BT /F2 9 Tf 1 0 0 1 465.00 636.89 Tm (94%) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 628.89 m 551 628.89 l S
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 44.00 611.89 Tm (rough_sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 260.00 611.89 Tm (6) Tj ET
+0.090 0.141 0.227 rg BT /F1 9 Tf 1 0 0 1 340.00 611.89 Tm (108 / 110) Tj ET
+0.031 0.498 0.404 rg BT /F2 9 Tf 1 0 0 1 465.00 611.89 Tm (98%) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 603.89 m 551 603.89 l S
+0.063 0.169 0.271 rg BT /F2 11 Tf 1 0 0 1 44.00 601.89 Tm (FIELD-LEVEL ACCURACY) Tj ET
+0.384 0.455 0.541 rg BT /F1 8 Tf 1 0 0 1 44.00 585.89 Tm (Each row is a field measured across the cases where that field applies. Counts can differ) Tj ET
+0.384 0.455 0.541 rg BT /F1 8 Tf 1 0 0 1 44.00 574.89 Tm (between rows.) Tj ET
+0.090 0.231 0.337 rg 44 542.89 245 21 re f
+1.000 1.000 1.000 rg BT /F2 7.5 Tf 1 0 0 1 51.00 550.39 Tm (FIELD) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.5 Tf 1 0 0 1 199.00 550.39 Tm (CORRECT) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.5 Tf 1 0 0 1 251.00 550.39 Tm (RATE) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 530.79 Tm (shape) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 530.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 530.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 522.89 m 289 522.89 l S
+0.969 0.976 0.984 rg 44 502.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 510.79 Tm (length_unit) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 510.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 510.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 502.89 m 289 502.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 490.79 Tm (side.north) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 490.69 Tm (19/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 490.49 Tm (90%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 482.89 m 289 482.89 l S
+0.969 0.976 0.984 rg 44 462.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 470.79 Tm (side.south) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 470.69 Tm (19/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 470.49 Tm (90%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 462.89 m 289 462.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 450.79 Tm (side.east) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 450.69 Tm (20/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 450.49 Tm (95%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 442.89 m 289 442.89 l S
+0.969 0.976 0.984 rg 44 422.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 430.79 Tm (side.west) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 430.69 Tm (20/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 430.49 Tm (95%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 422.89 m 289 422.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 410.79 Tm (area.value) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 410.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 410.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 402.89 m 289 402.89 l S
+0.969 0.976 0.984 rg 44 382.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 390.79 Tm (area.unit) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 390.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 390.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 382.89 m 289 382.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 370.79 Tm (facing) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 370.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 370.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 362.89 m 289 362.89 l S
+0.969 0.976 0.984 rg 44 342.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 350.79 Tm (zone) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 350.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 350.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 342.89 m 289 342.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 51.00 330.79 Tm (plot_number) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 199.00 330.69 Tm (17/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 251.00 330.49 Tm (81%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 322.89 m 289 322.89 l S
+0.090 0.231 0.337 rg 307 542.89 245 21 re f
+1.000 1.000 1.000 rg BT /F2 7.5 Tf 1 0 0 1 314.00 550.39 Tm (FIELD) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.5 Tf 1 0 0 1 462.00 550.39 Tm (CORRECT) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.5 Tf 1 0 0 1 514.00 550.39 Tm (RATE) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 530.79 Tm (survey_number) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 530.69 Tm (19/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 530.49 Tm (90%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 522.89 m 552 522.89 l S
+0.969 0.976 0.984 rg 307 502.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 510.79 Tm (north_deg) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 510.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 510.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 502.89 m 552 502.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 490.79 Tm (road.south.width) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 490.69 Tm (13/13) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 490.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 482.89 m 552 482.89 l S
+0.969 0.976 0.984 rg 307 462.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 470.79 Tm (adjacent.north) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 470.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 470.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 462.89 m 552 462.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 450.79 Tm (adjacent.south) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 450.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 450.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 442.89 m 552 442.89 l S
+0.969 0.976 0.984 rg 307 422.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 430.79 Tm (adjacent.east) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 430.69 Tm (21/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 430.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 422.89 m 552 422.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 410.79 Tm (adjacent.west) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 410.69 Tm (20/21) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 410.49 Tm (95%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 402.89 m 552 402.89 l S
+0.969 0.976 0.984 rg 307 382.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 390.79 Tm (road.east.width) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 390.69 Tm (4/5) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 390.49 Tm (80%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 382.89 m 552 382.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 370.79 Tm (road.width \(side unknowable\)) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 370.69 Tm (1/1) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 370.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 362.89 m 552 362.89 l S
+0.969 0.976 0.984 rg 307 342.89 245 20 re f
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 350.79 Tm (road.north.width) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 350.69 Tm (2/2) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 350.49 Tm (100%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 342.89 m 552 342.89 l S
+0.090 0.141 0.227 rg BT /F1 7.1 Tf 1 0 0 1 314.00 330.79 Tm (road.west.width) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.2 Tf 1 0 0 1 462.00 330.69 Tm (2/3) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.4 Tf 1 0 0 1 514.00 330.49 Tm (67%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 307 322.89 m 552 322.89 l S
+0.949 0.969 0.976 rg 44 152.89 507 135 re f
+0.039 0.592 0.455 rg 44 152.89 4 135 re f
+0.098 0.227 0.345 rg BT /F2 9 Tf 1 0 0 1 59.00 264.89 Tm (STRONGEST AND WEAKEST MEASURED FIELDS) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.7 Tf 1 0 0 1 59.00 245.19 Tm (All tested cases matched for shape, length unit, area value and unit, facing, zone, and) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.7 Tf 1 0 0 1 59.00 233.19 Tm (north-arrow angle \(21/21 each\). Plot number was 17/21 \(81%\). North and south side) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.7 Tf 1 0 0 1 59.00 221.19 Tm (lengths were 19/21 \(90%\) each. West road width was 2/3 \(67%\); east road width was 4/5) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.7 Tf 1 0 0 1 59.00 209.19 Tm (\(80%\).) Tj ET
+0.384 0.455 0.541 rg BT /F1 7.8 Tf 1 0 0 1 44.00 123.09 Tm (Scoring note: the missing-information sketch has a review-aware exception. Side values) Tj ET
+0.384 0.455 0.541 rg BT /F1 7.8 Tf 1 0 0 1 44.00 112.09 Tm (count as acceptable when all four directions are flagged for human review. The aggregate is) Tj ET
+0.384 0.455 0.541 rg BT /F1 7.8 Tf 1 0 0 1 44.00 101.09 Tm (not a strict blind-output score.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 11697 >>
+stream
+0.031 0.498 0.404 rg BT /F2 8 Tf 1 0 0 1 44.00 805.89 Tm (SELLMYPLOT  /  MODEL EVALUATION) Tj ET
+0.031 0.498 0.404 rg BT /F2 8 Tf 1 0 0 1 44.00 777.89 Tm (CASE RESULTS) Tj ET
+0.063 0.169 0.271 rg BT /F2 20 Tf 1 0 0 1 44.00 749.89 Tm (Case-by-case extraction scores) Tj ET
+0.851 0.894 0.914 RG 0.8 w 44 736.89 m 551 736.89 l S
+0.851 0.894 0.914 RG 0.8 w 44 36.89 m 551 36.89 l S
+0.443 0.502 0.588 rg BT /F1 7 Tf 1 0 0 1 44.00 20.89 Tm (Source: saved evaluation records dated 27 Nov 2026) Tj ET
+0.443 0.502 0.588 rg BT /F2 8 Tf 1 0 0 1 516.00 19.89 Tm (3) Tj ET
+0.384 0.455 0.541 rg BT /F1 8.5 Tf 1 0 0 1 44.00 714.39 Tm (Percentages use each case's applicable fields. Flags count the fields marked for human review.) Tj ET
+0.384 0.455 0.541 rg BT /F1 8.5 Tf 1 0 0 1 44.00 702.39 Tm (One multi-parcel image is evaluated twice for two selected parcels.) Tj ET
+0.090 0.231 0.337 rg 44 661.89 507 23 re f
+1.000 0.059 NaN rg BT /F2 7.5 Tf 1 0 0 1 49.00 670.39 Tm (SAMPLE CASE) Tj ET
+1.000 0.059 NaN rg BT /F2 7.5 Tf 1 0 0 1 269.00 670.39 Tm (TYPE) Tj ET
+1.000 0.059 NaN rg BT /F2 7.5 Tf 1 0 0 1 360.00 670.39 Tm (SCORE) Tj ET
+1.000 0.059 NaN rg BT /F2 7.5 Tf 1 0 0 1 429.00 670.39 Tm (RATE) Tj ET
+1.000 0.059 NaN rg BT /F2 7.5 Tf 1 0 0 1 496.00 670.39 Tm (FLAGS) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 647.69 Tm (Neat rectangle \(baseline\)) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 647.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 647.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 647.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 647.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 637.89 m 551 637.89 l S
+0.969 0.976 0.984 rg 44 613.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 623.69 Tm (Trapezoid with neighbours) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 623.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 623.69 Tm (17/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 623.69 Tm (94%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 623.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 613.89 m 551 613.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 599.69 Tm (Messy handwriting, crossed-out numbe..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 599.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 599.69 Tm (17/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 599.69 Tm (94%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 599.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 589.89 m 551 589.89 l S
+0.969 0.976 0.984 rg 44 565.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 575.69 Tm (Corner plot with two roads) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 575.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 575.69 Tm (18/19) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 575.69 Tm (95%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 575.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 565.89 m 551 565.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 551.69 Tm (Missing information \(nothing must be..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 551.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 551.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 551.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 551.69 Tm (5) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 541.89 m 551 541.89 l S
+0.969 0.976 0.984 rg 44 517.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 527.69 Tm (Metric units, facing written, road o..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 527.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 527.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 527.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 527.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 517.89 m 551 517.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 503.69 Tm (Triangular plot) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 503.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 503.69 Tm (16/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 503.69 Tm (89%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 503.69 Tm (1) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 493.89 m 551 493.89 l S
+0.969 0.976 0.984 rg 44 469.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 479.69 Tm (Distractor numbers, zone and facing ..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 479.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 479.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 479.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 479.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 469.89 m 551 469.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 455.69 Tm (North arrow pointing right) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 455.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 455.69 Tm (13/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 455.69 Tm (72%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 455.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 445.89 m 551 445.89 l S
+0.969 0.976 0.984 rg 44 421.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 431.69 Tm (Sale deed sketch with stamp, neighbo..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 431.89 Tm (sale deed) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 431.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 431.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 431.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 421.89 m 551 421.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 407.69 Tm (Survey sketch \(parcel 126/1\) [124/A]) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 407.89 Tm (survey) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 407.69 Tm (17/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 407.69 Tm (94%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 407.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 397.89 m 551 397.89 l S
+0.969 0.976 0.984 rg 44 373.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 383.69 Tm (Survey sketch \(parcel 126/1\) [126/1]) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 383.89 Tm (survey) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 383.69 Tm (16/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 383.69 Tm (89%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 383.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 373.89 m 551 373.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 359.69 Tm (Three-side road plot) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 359.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 359.69 Tm (20/20) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 359.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 359.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 349.89 m 551 349.89 l S
+0.969 0.976 0.984 rg 44 325.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 335.69 Tm (Sale deed with guntha, metres, comme..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 335.89 Tm (sale deed) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 335.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 335.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 335.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 325.89 m 551 325.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 311.69 Tm (Rotated north 180 deg \(south-up\)) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 311.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 311.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 311.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 311.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 301.89 m 551 301.89 l S
+0.969 0.976 0.984 rg 44 277.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 287.69 Tm (Strongly tapered trapezoid) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 287.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 287.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 287.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 287.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 277.89 m 551 277.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 263.69 Tm (Triangular plot in metres) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 263.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 263.69 Tm (17/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 263.69 Tm (94%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 263.69 Tm (1) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 253.89 m 551 253.89 l S
+0.969 0.976 0.984 rg 44 229.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 239.69 Tm (Missing area and unmarked road width) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 239.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 239.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 239.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 239.69 Tm (3) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 229.89 m 551 229.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 215.69 Tm (Sale deed with Mixed Use zone and We..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 215.89 Tm (sale deed) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 215.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 215.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 215.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 205.89 m 551 205.89 l S
+0.969 0.976 0.984 rg 44 181.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 191.69 Tm (Subdivision survey \(parcel 52/2\) [52..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 191.89 Tm (survey) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 191.69 Tm (18/18) Tj ET
+0.031 0.498 0.404 rg BT /F2 7.2 Tf 1 0 0 1 429.00 191.69 Tm (100%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 191.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 181.89 m 551 181.89 l S
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 49.00 167.69 Tm (Gaj unit, rotated north 270 deg, Agr..) Tj ET
+0.090 0.141 0.227 rg BT /F1 7 Tf 1 0 0 1 269.00 167.89 Tm (rough sketch) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 360.00 167.69 Tm (17/18) Tj ET
+0.090 0.141 0.227 rg BT /F2 7.2 Tf 1 0 0 1 429.00 167.69 Tm (94%) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.2 Tf 1 0 0 1 500.00 167.69 Tm (0) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 157.89 m 551 157.89 l S
+0.949 0.969 0.976 rg 44 67.89 507 70 re f
+0.098 0.227 0.345 rg BT /F2 8.5 Tf 1 0 0 1 58.00 117.39 Tm (COVERAGE) Tj ET
+0.267 0.341 0.416 rg BT /F1 8 Tf 1 0 0 1 58.00 98.89 Tm (The set contains clean and messy hand sketches, rotated north arrows, triangles and) Tj ET
+0.267 0.341 0.416 rg BT /F1 8 Tf 1 0 0 1 58.00 87.89 Tm (four-sided plots, missing information, multiple road frontages, sale-deed drawings,) Tj ET
+0.267 0.341 0.416 rg BT /F1 8 Tf 1 0 0 1 58.00 76.89 Tm (and multi-parcel surveys. Results use the project's hand-labeled expected answers.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 5962 >>
+stream
+0.031 0.498 0.404 rg BT /F2 8 Tf 1 0 0 1 44.00 805.89 Tm (SELLMYPLOT  /  MODEL EVALUATION) Tj ET
+0.031 0.498 0.404 rg BT /F2 8 Tf 1 0 0 1 44.00 777.89 Tm (SYSTEM DETAILS) Tj ET
+0.063 0.169 0.271 rg BT /F2 20 Tf 1 0 0 1 44.00 749.89 Tm (What is measured - and what is not) Tj ET
+0.851 0.894 0.914 RG 0.8 w 44 736.89 m 551 736.89 l S
+0.851 0.894 0.914 RG 0.8 w 44 36.89 m 551 36.89 l S
+0.443 0.502 0.588 rg BT /F1 7 Tf 1 0 0 1 44.00 20.89 Tm (Source: saved evaluation records dated 27 Nov 2026) Tj ET
+0.443 0.502 0.588 rg BT /F2 8 Tf 1 0 0 1 516.00 19.89 Tm (4) Tj ET
+0.063 0.169 0.271 rg BT /F2 10 Tf 1 0 0 1 44.00 710.89 Tm (MODEL AND EXTRACTION PIPELINE) Tj ET
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 44.00 689.89 Tm (Recorded model) Tj ET
+0.090 0.141 0.227 rg BT /F1 8.2 Tf 1 0 0 1 171.00 689.69 Tm (Google Gemini 3.5 Flash Lite) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 680.89 m 551 680.89 l S
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 44.00 663.89 Tm (Prompt tag) Tj ET
+0.090 0.141 0.227 rg BT /F1 8.2 Tf 1 0 0 1 171.00 663.69 Tm (v5 \(prompt text amended later; tag unchanged\)) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 654.89 m 551 654.89 l S
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 44.00 637.89 Tm (Generation settings) Tj ET
+0.090 0.141 0.227 rg BT /F1 8.2 Tf 1 0 0 1 171.00 637.69 Tm (Temperature 0; JSON response mode) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 628.89 m 551 628.89 l S
+0.384 0.455 0.541 rg BT /F2 8 Tf 1 0 0 1 44.00 611.89 Tm (Output validation) Tj ET
+0.090 0.141 0.227 rg BT /F1 8.2 Tf 1 0 0 1 171.00 611.69 Tm (Zod schema validation before app use) Tj ET
+0.863 0.898 0.922 RG 0.6 w 44 602.89 m 551 602.89 l S
+0.063 0.169 0.271 rg BT /F2 10 Tf 1 0 0 1 44.00 566.89 Tm (RETRY AND HUMAN-REVIEW HANDLING) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.2 Tf 1 0 0 1 49.00 547.69 Tm (- 30-second timeout per model request.) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.2 Tf 1 0 0 1 49.00 528.69 Tm (- Busy/timeout retries wait 2 and then 5 seconds before moving on.) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.2 Tf 1 0 0 1 49.00 509.69 Tm (- Malformed JSON or schema failure gets one repair attempt with the validation reason.) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.2 Tf 1 0 0 1 49.00 490.69 Tm (- Unknown or unclear values are intended to remain null and be flagged for human review.) Tj ET
+0.267 0.341 0.416 rg BT /F1 8.2 Tf 1 0 0 1 49.00 471.69 Tm (- All 21 extraction records in the benchmark identify the primary model; configured fallback was not used.) Tj ET
+0.063 0.169 0.271 rg BT /F2 10 Tf 1 0 0 1 44.00 433.89 Tm (METRIC STATUS) Tj ET
+0.090 0.231 0.337 rg 44 402.89 507 22 re f
+1.000 0.059 NaN rg BT /F2 7.4 Tf 1 0 0 1 50.00 410.49 Tm (METRIC) Tj ET
+1.000 0.059 NaN rg BT /F2 7.4 Tf 1 0 0 1 276.00 410.49 Tm (EVIDENCE / RESULT) Tj ET
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 388.19 Tm (Extraction exact match) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.4 Tf 1 0 0 1 276.00 388.49 Tm (21 cases / 381 fields: 96% \(review-aware\)) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 378.89 m 551 378.89 l S
+0.969 0.976 0.984 rg 44 354.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 364.19 Tm (Missing-value preservation) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.4 Tf 1 0 0 1 276.00 364.49 Tm (116 / 121 expected nulls: 96%) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 354.89 m 551 354.89 l S
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 340.19 Tm (Review flags) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.4 Tf 1 0 0 1 276.00 340.49 Tm (0.5 fields per case on average) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 330.89 m 551 330.89 l S
+0.969 0.976 0.984 rg 44 306.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 316.19 Tm (Latency and throughput) Tj ET
+0.604 0.380 0.000 rg BT /F1 7.4 Tf 1 0 0 1 276.00 316.49 Tm (Not measured; evaluator stores no timing or load results) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 306.89 m 551 306.89 l S
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 292.19 Tm (Token use and provider cost) Tj ET
+0.604 0.380 0.000 rg BT /F1 7.4 Tf 1 0 0 1 276.00 292.49 Tm (Not measured; not logged in saved run) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 282.89 m 551 282.89 l S
+0.969 0.976 0.984 rg 44 258.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 268.19 Tm (Parcel-label detection) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.4 Tf 1 0 0 1 276.00 268.49 Tm (Two survey drawings only; no stable rate claimed) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 258.89 m 551 258.89 l S
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 244.19 Tm (Area/frontage/corner analysis) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.4 Tf 1 0 0 1 276.00 244.49 Tm (Deterministic geometry feature; outside AI score) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 234.89 m 551 234.89 l S
+0.969 0.976 0.984 rg 44 210.89 507 24 re f
+0.090 0.141 0.227 rg BT /F1 7.7 Tf 1 0 0 1 50.00 220.19 Tm (CAD/DXF and 3D rendering) Tj ET
+0.267 0.341 0.416 rg BT /F1 7.4 Tf 1 0 0 1 276.00 220.49 Tm (Outside the AI extraction benchmark) Tj ET
+0.890 0.918 0.941 RG 0.35 w 44 210.89 m 551 210.89 l S
+1.000 0.973 0.910 rg 44 83.89 507 108 re f
+0.851 0.608 0.141 rg 44 83.89 4 108 re f
+0.431 0.306 0.071 rg BT /F2 9 Tf 1 0 0 1 59.00 169.89 Tm (INTERPRETATION AND NEXT BENCHMARK) Tj ET
+0.353 0.298 0.192 rg BT /F1 8 Tf 1 0 0 1 59.00 150.89 Tm (Twenty-one cases are useful for regression checks, but too few to establish production) Tj ET
+0.353 0.298 0.192 rg BT /F1 8 Tf 1 0 0 1 59.00 139.39 Tm (reliability across regions, handwriting styles, scan quality, or document templates.) Tj ET
+0.353 0.298 0.192 rg BT /F1 8 Tf 1 0 0 1 59.00 127.89 Tm (For a current-prompt score, update the prompt version and rerun the same set with) Tj ET
+0.353 0.298 0.192 rg BT /F1 8 Tf 1 0 0 1 59.00 116.39 Tm (explicit authorization to send its anonymized images to the configured provider. Add) Tj ET
+0.353 0.298 0.192 rg BT /F1 8 Tf 1 0 0 1 59.00 104.89 Tm (response-time, retry, model-selection, and token/cost logging if operational) Tj ET
+0.353 0.298 0.192 rg BT /F1 8 Tf 1 0 0 1 59.00 93.39 Tm (performance metrics are required.) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000028 00000 n 
+0000000077 00000 n 
+0000000154 00000 n 
+0000000224 00000 n 
+0000000299 00000 n 
+0000004313 00000 n 
+0000004455 00000 n 
+0000015445 00000 n 
+0000015587 00000 n 
+0000027337 00000 n 
+0000027480 00000 n 
+0000033495 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+33639
+%%EOF
