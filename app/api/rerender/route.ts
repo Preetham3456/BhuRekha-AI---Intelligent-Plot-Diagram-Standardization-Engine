@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin as supabase } from "../../../src/lib/dbAdmin";
+import { getSignedInUser } from "../../../src/lib/supabase/server";
 import { PlotGeometry } from "../../../src/lib/schema";
 import { renderAndStore } from "../../../src/lib/renderAssets";
 
 export async function POST() {
+  const { supabase, user } = await getSignedInUser();
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in to re-render plots." }, { status: 401 });
   const { data, error } = await supabase.from("plots").select("id, verified_geometry");
   if (error) {
     return NextResponse.json({ ok: false, message: error.message }, { status: 500 });

@@ -39,7 +39,9 @@ export async function renderAndStore(
         .upload(f.path, f.body, { contentType: f.type, upsert: overwrite });
       if (error) throw new Error(`Upload ${f.path}: ${error.message}`);
     }
-    urls[mode] = client.storage.from("renders").getPublicUrl(`${base}.png`).data.publicUrl;
+    const { data: signed, error: signedError } = await client.storage.from("renders").createSignedUrl(`${base}.png`, 3600);
+    if (signedError || !signed) throw new Error(`Could not create render link: ${signedError?.message ?? "unknown error"}`);
+    urls[mode] = signed.signedUrl;
   }
 
   const { error } = await client

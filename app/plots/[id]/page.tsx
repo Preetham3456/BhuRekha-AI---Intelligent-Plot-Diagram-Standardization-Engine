@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { supabaseAdmin as supabase } from "../../../src/lib/dbAdmin";
+import { getSignedInUser } from "../../../src/lib/supabase/server";
+import SignOutButton from "../../ui/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,7 @@ const svgSrc = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(sv
 
 export default async function PlotPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const { supabase } = await getSignedInUser();
 
   const { data: plot, error } = await supabase
     .from("plots")
@@ -26,6 +28,7 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold">Saved plot</h1>
           <Link href="/plots" className="text-sm text-gray-500 underline">All plots</Link>
+          <SignOutButton />
         </div>
 
         {error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">Could not load this plot. Check the database setup and try again.</p>}

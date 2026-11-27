@@ -9,6 +9,7 @@ export default function Home() {
           <Link href="/plots" className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-100">
             Saved plots
           </Link>
+          <Link href="/login" className="text-sm font-semibold underline">Sign in</Link>
         </header>
 
         <section className="grid flex-1 items-center gap-10 py-14 md:grid-cols-[1.1fr_0.9fr] md:py-20">
@@ -28,6 +29,9 @@ export default function Home() {
               </Link>
               <Link href="/plots" className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold hover:bg-gray-100">
                 Browse saved plots
+              </Link>
+              <Link href="/signup" className="rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold hover:bg-gray-100">
+                Create account
               </Link>
             </div>
           </div>

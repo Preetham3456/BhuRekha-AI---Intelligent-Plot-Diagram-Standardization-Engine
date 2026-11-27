@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin as supabase } from "../../../src/lib/dbAdmin";
+import { getSignedInUser } from "../../../src/lib/supabase/server";
 import { PlotGeometry } from "../../../src/lib/schema";
 import { savePlot, saveNewVersion } from "../../../src/lib/savePlot";
 import { renderAndStore } from "../../../src/lib/renderAssets";
@@ -7,6 +7,8 @@ import { renderAndStore } from "../../../src/lib/renderAssets";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: Request) {
+  const { supabase, user } = await getSignedInUser();
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in to save plots." }, { status: 401 });
   let body: Record<string, unknown>;
   try {
     body = await req.json();

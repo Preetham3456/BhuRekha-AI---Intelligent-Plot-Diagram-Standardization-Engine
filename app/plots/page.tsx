@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { supabaseAdmin as supabase } from "../../src/lib/dbAdmin";
+import { getSignedInUser } from "../../src/lib/supabase/server";
 import RerenderButton from "./RerenderButton";
+import SignOutButton from "../ui/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
 const svgSrc = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
 export default async function PlotsPage() {
+  const { supabase } = await getSignedInUser();
   const { data, error } = await supabase
     .from("plots")
     .select("id, verification_state, updated_at, svg_thumbnail, verified_geometry")
@@ -20,6 +22,7 @@ export default async function PlotsPage() {
           <div className="flex gap-4 text-sm text-gray-500 underline">
             <Link href="/create">New plot</Link>
             <Link href="/">Home</Link>
+            <SignOutButton />
           </div>
         </div>
         <RerenderButton />

@@ -33,16 +33,25 @@ GEMINI_MODEL=current-flash-model-id
 GEMINI_FALLBACK_MODEL=optional-fallback-model-id
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-server-only-service-role-key
 ```
 
-Keep `.env.local` private. `SUPABASE_SERVICE_ROLE_KEY` is server-only and must never use a `NEXT_PUBLIC_` prefix. The Supabase database tables, storage buckets, and row-level security setup are documented in the project handoff brief.
+Keep `.env.local` private. The app uses Supabase Auth cookie sessions and row-level security so each account sees only its own plots.
+
+### Supabase account setup (Phase 10)
+
+1. In Supabase SQL Editor, run `supabase/migrations/202611270001_user_plot_ownership.sql`.
+2. In Authentication > URL Configuration, set the Site URL to the app origin and add `<origin>/auth/callback` to Redirect URLs for local and deployed environments.
+3. Choose whether new accounts require email confirmation. If enabled, configure email delivery in Supabase and follow the confirmation link after signup.
+4. Create the project owner's account, copy its Auth user UUID from Authentication > Users, replace the placeholder in `supabase/one_time/assign_existing_plots.sql`, then run that one-time SQL so the existing Phase 9 plots belong to that account.
+
+Until the migration and legacy-row assignment are applied, new account-backed database operations will not work. Keep the production deployment protected until the Supabase steps are complete and account isolation is verified. Do not add the service-role key back to the application; it bypasses row-level security.
 
 ## Main routes
 
 - `/` - project landing page.
-- `/create` - enter, review, approve, and export a plot diagram.
-- `/plots` - view saved plots and rerender their diagrams.
+- `/login` and `/signup` - email and password account access.
+- `/create` - signed-in users enter, review, approve, and export their plots.
+- `/plots` - view saved plots and rerender their diagrams; each account sees only its own.
 - `/plots/[id]` - inspect a saved plot and its versions.
 - `/ai-test` - temporary AI extraction inspection page for anonymized samples.
 
@@ -79,6 +88,6 @@ The most recent saved report is `eval/results/latest-summary.md`. Treat its accu
 - Side lengths without enough angle or coordinate data produce representative geometry, not survey-accurate geometry.
 - Do not upload real sale deeds to a free AI provider unless the document owner has been informed and the provider's data terms are acceptable. Use anonymized or synthetic examples during development.
 
-This is a student MVP. It has no user authentication, so do not expose its database-backed routes publicly without adding and reviewing an access-control layer.
+This is a student MVP. Database-backed routes require sign-in, and per-user data separation also depends on the Supabase migration above being applied.
 
 See [DEMO_PLOTS.md](DEMO_PLOTS.md) for the three selected plot examples and [PHASE_9_STATUS.md](PHASE_9_STATUS.md) for the current polish and deployment status. The app's uploaded-document notice is also available at `/privacy`.

@@ -11,6 +11,7 @@ import {
   type DetectResult,
 } from "../../../src/lib/ai/extractPlot";
 import { PROMPT_VERSION } from "../../../src/lib/ai/prompts";
+import { getSignedInUser } from "../../../src/lib/supabase/server";
 
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB upload limit
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
@@ -26,6 +27,8 @@ const extractCache = (g.__extractCache ??= new Map<string, ExtractResult>());
 const detectCache = (g.__detectCache ??= new Map<string, DetectResult>());
 
 export async function POST(req: Request) {
+  const { user } = await getSignedInUser();
+  if (!user) return NextResponse.json({ ok: false, message: "Sign in to use plot extraction." }, { status: 401 });
   let form: FormData;
   try {
     form = await req.formData();
@@ -67,8 +70,8 @@ export async function POST(req: Request) {
 
   const keyParts =
     action === "detect"
-      ? `${PROMPT_VERSION}:detect:${sourceType}`
-      : `${PROMPT_VERSION}:extract:${sourceType}:${subjectParcel ?? ""}`;
+      ? `${user.id}:${PROMPT_VERSION}:detect:${sourceType}`
+      : `${user.id}:${PROMPT_VERSION}:extract:${sourceType}:${subjectParcel ?? ""}`;
   const hash = createHash("sha256").update(small).update(keyParts).digest("hex");
 
   if (action === "detect") {
