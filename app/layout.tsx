@@ -23,8 +23,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Bhurekha AI | From Sketch to Structure",
-    template: "%s | Bhurekha AI",
+    default: "BhuRekha AI | From Sketch to Structure",
+    template: "%s | BhuRekha AI",
   },
   description:
     "AI-powered architectural plot diagrams — from sketch to structure. Upload a deed or sketch, review every measurement with AI assistance, then export SVG, PNG, and CAD DXF files.",

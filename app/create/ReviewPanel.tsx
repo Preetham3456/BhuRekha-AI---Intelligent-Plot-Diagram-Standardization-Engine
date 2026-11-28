@@ -40,7 +40,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
               : "All figures verified"}
         </p>
       </div>
-      <p className="mb-4 text-xs leading-relaxed text-[var(--muted)]">
+      <p className="mb-4 text-sm leading-relaxed text-[var(--muted)]">
         90%+ is high confidence · 70–89% needs review · Below 70% must be confirmed. Editing a value confirms it automatically.
       </p>
 
@@ -52,7 +52,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
             className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--paper-tint)] px-3.5 py-2.5"
           >
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{it.label}</p>
+              <p className="text-sm font-semibold uppercase tracking-wide text-[var(--muted)]">{it.label}</p>
               <p className="mt-0.5 truncate text-sm font-semibold text-[var(--ink)]">
                 {it.value === "" ? <span className="font-normal text-[var(--muted)]">not given</span> : it.value}
               </p>
@@ -62,7 +62,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
                 </span>
                 <span
                   className={
-                    "tabular-nums text-xs " +
+                    "tabular-nums text-sm " +
                     (it.conf === null || it.level === "confirmed" ? "text-[var(--muted)]" : confClass(it.conf))
                   }
                 >
@@ -77,7 +77,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
             {it.confirmable && !locked && (
               <button
                 onClick={() => onConfirm(it.key)}
-                className="button-secondary min-h-9 shrink-0 px-3 text-xs"
+                className="button-secondary min-h-9 shrink-0 px-3 text-sm"
                 aria-label={`Confirm ${it.label}`}
               >
                 Confirm
@@ -91,7 +91,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
       <div className="hidden overflow-x-auto sm:block">
         <table className="review-table w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--line)] text-xs uppercase tracking-wide text-[var(--muted)]">
+            <tr className="border-b border-[var(--line)] text-sm uppercase tracking-wide text-[var(--muted)]">
               <th className="rounded-tl-lg px-2.5 py-2 font-semibold">Field</th>
               <th className="px-2.5 py-2 font-semibold">Value</th>
               <th className="px-2.5 py-2 font-semibold">Confidence</th>
@@ -127,7 +127,7 @@ export default function ReviewPanel({ items, locked, onConfirm }: Props) {
                   {it.confirmable && !locked && (
                     <button
                       onClick={() => onConfirm(it.key)}
-                      className="button-secondary min-h-8 px-2.5 text-xs"
+                      className="button-secondary min-h-8 px-2.5 text-sm"
                       aria-label={`Confirm ${it.label}`}
                     >
                       Confirm

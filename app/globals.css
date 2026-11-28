@@ -23,7 +23,7 @@
   --shadow-xs: 0 1px 2px rgb(20 24 21 / 4%);
   --shadow-card: 0 1px 2px rgb(20 24 21 / 4%), 0 8px 24px -6px rgb(20 24 21 / 5%);
   --shadow-soft: 0 2px 6px rgb(20 24 21 / 5%), 0 22px 48px -12px rgb(20 24 21 / 10%);
-  --header-h: 84px;
+  --header-h: 68px;
 }
 
 @theme inline {
@@ -192,12 +192,12 @@ input[type="range"] {
 }
 
 .site-header-inner {
-  width: min(1220px, calc(100% - 48px));
+  width: min(1240px, calc(100% - 48px));
   min-height: var(--header-h);
   margin: auto;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
 }
 
 .site-brand {
@@ -211,24 +211,78 @@ input[type="range"] {
   color: inherit;
 }
 
-.site-brand-logo-wrap {
+.site-brand-type {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.site-brand-type strong {
+  color: var(--ink);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.site-brand-type small {
+  margin-top: 4px;
+  color: var(--copper);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.home-brand-showcase {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 68px;
-  padding: 2px 6px;
-  border-radius: 10px;
-  background: #000000;
-  border: 1px solid rgb(20 24 21 / 12%);
-  box-shadow: var(--shadow-xs);
+  width: min(350px, 100%);
+  margin-bottom: 14px;
+  border-radius: 14px;
   overflow: hidden;
+  background: #000000;
+  border: 1px solid rgb(26 184 200 / 25%);
+  box-shadow: 0 10px 28px -8px rgb(14 40 31 / 20%);
 }
 
-.site-brand-logo {
-  height: 100%;
-  width: auto;
+.home-brand-showcase-img {
+  width: 100%;
+  height: auto;
   display: block;
-  object-fit: contain;
+}
+
+.site-footer-logo-wrap {
+  display: inline-block;
+  width: 220px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgb(255 255 255 / 15%);
+}
+
+.site-footer-logo {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.auth-brand-logo-wrap {
+  display: inline-block;
+  width: 200px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgb(255 255 255 / 20%);
+}
+
+.auth-brand-logo {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .site-nav {
@@ -241,10 +295,11 @@ input[type="range"] {
 .site-nav a,
 .site-account-link {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   padding: 8px 13px;
   border-radius: 8px;
+  white-space: nowrap;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
@@ -279,7 +334,7 @@ input[type="range"] {
   border-radius: 9px;
   background: var(--forest);
   color: #f7f4ee;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   box-shadow: 0 1px 2px rgb(14 40 31 / 18%);
   transition: background-color 150ms ease, transform 120ms ease;
@@ -449,7 +504,7 @@ input[type="range"] {
   align-items: center;
   gap: 8px;
   color: var(--copper);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -577,10 +632,10 @@ input[type="range"] {
 .chip {
   min-height: 34px;
   border-radius: 999px;
-  padding: 0 13px;
+  padding: 0 14px;
   background: var(--paper);
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -602,7 +657,7 @@ input[type="range"] {
 .notice {
   border-radius: 12px;
   padding: 12px 14px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.55;
   border: 1px solid var(--line);
   background: var(--paper-tint);
@@ -633,7 +688,7 @@ input[type="range"] {
   gap: 5px;
   border-radius: 999px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -667,7 +722,7 @@ input[type="range"] {
 /* ---------- Home / Landing Page ---------- */
 
 .home-page {
-  padding-top: 24px;
+  padding-top: 10px;
   padding-bottom: 0;
 }
 
@@ -681,7 +736,7 @@ input[type="range"] {
   grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
   align-items: center;
   gap: clamp(32px, 5vw, 76px);
-  padding: 36px 0 68px;
+  padding: 14px 0 48px;
 }
 
 .home-copy {
@@ -689,9 +744,9 @@ input[type="range"] {
 }
 
 .home-title {
-  margin: 14px 0 0;
+  margin: 10px 0 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(40px, 5.2vw, 68px);
+  font-size: clamp(38px, 4.5vw, 58px);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -705,24 +760,24 @@ input[type="range"] {
 
 .home-description {
   max-width: 510px;
-  margin: 20px 0 0;
+  margin: 14px 0 0;
   color: var(--ink-soft);
-  font-size: 17.5px;
-  line-height: 1.65;
+  font-size: 16.5px;
+  line-height: 1.55;
 }
 
 .home-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 20px;
 }
 
 .home-trust-line {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 16px;
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.5;
@@ -1117,7 +1172,7 @@ input[type="range"] {
 .workflow-tools-label {
   margin-right: 4px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1136,16 +1191,16 @@ input[type="range"] {
 .form-section-heading {
   margin: 0 0 8px;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .field-label {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .analysis-card {
@@ -1157,13 +1212,13 @@ input[type="range"] {
 
 .analysis-card h2 {
   color: var(--forest);
-  font-size: 17px;
+  font-size: 18px;
   margin: 0;
 }
 
 .analysis-kicker {
   color: var(--forest);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1180,8 +1235,8 @@ input[type="range"] {
 
 .review-table th {
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.06em;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
 }
 
 .review-table td,
@@ -1329,6 +1384,15 @@ input[type="range"] {
   text-transform: uppercase;
 }
 
+.auth-aside-label {
+  margin: 0 0 10px;
+  color: #9abfac;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .auth-card {
   padding: clamp(28px, 4vw, 42px);
 }
@@ -1429,12 +1493,18 @@ input[type="range"] {
 
 @media (max-width: 760px) {
   :root {
-    --header-h: 68px;
+    --header-h: 60px;
   }
-  .site-brand-logo-wrap {
-    height: 52px;
-    padding: 2px 5px;
-    border-radius: 8px;
+  .site-brand-type strong {
+    font-size: 17px;
+  }
+  .site-brand-type small {
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
+  }
+  .home-brand-showcase {
+    width: min(230px, 100%);
+    margin-bottom: 14px;
   }
   .site-header-inner,
   .site-footer-inner,

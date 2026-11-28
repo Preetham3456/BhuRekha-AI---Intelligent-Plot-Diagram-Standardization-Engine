@@ -12,7 +12,7 @@ export default function AppError({
 }) {
   useEffect(() => {
     // Keep the server error details out of the user interface.
-    console.error("Bhurekha AI page error", error.digest ?? error.message);
+    console.error("BhuRekha AI page error", error.digest ?? error.message);
   }, [error]);
 
   return (

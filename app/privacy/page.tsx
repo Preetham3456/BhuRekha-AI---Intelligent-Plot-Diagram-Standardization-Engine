@@ -7,8 +7,8 @@ export default function PrivacyPage() {
         <p className="eyebrow">Before you upload</p>
         <h1 className="page-heading mt-3">How documents are handled</h1>
         <div className="prose mt-6">
-          <p>When you ask Bhurekha AI to read a sketch, the image is sent to the configured Gemini service for extraction.</p>
-          <p>Bhurekha AI does not save the original image. If you approve the plot, the extracted and corrected details, the AI response, and any corrections are saved in Supabase under your account.</p>
+          <p>When you ask BhuRekha AI to read a sketch, the image is sent to the configured Gemini service for extraction.</p>
+          <p>BhuRekha AI does not save the original image. If you approve the plot, the extracted and corrected details, the AI response, and any corrections are saved in Supabase under your account.</p>
           <p>Use fictional or anonymized documents while testing. Before using a real deed or survey, make sure the document owner agrees and review the current data terms for the configured AI service.</p>
         </div>
         <p className="mt-8 border-t border-[var(--line)] pt-4 text-sm leading-6 text-[var(--muted)]">

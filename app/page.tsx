@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 function PlotSheet() {
@@ -6,7 +7,7 @@ function PlotSheet() {
       <div className="plan-sheet">
         <div className="plan-sheet-head">
           <div>
-            <div className="plan-sheet-brand">Bhurekha AI · Land Plan</div>
+            <div className="plan-sheet-brand">BhuRekha AI · Land Plan</div>
             <div className="plan-sheet-meta">VERIFIED LISTING DIAGRAM · SAMPLE</div>
           </div>
           <span className="plan-sheet-stamp">REVIEWED</span>
@@ -112,6 +113,16 @@ export default function Home() {
       <div className="home-container">
         <section className="home-hero">
           <div className="home-copy">
+            <div className="home-brand-showcase">
+              <Image
+                src="/logo-v2.png"
+                alt="BhuRekha AI — From Sketch to Structure"
+                width={752}
+                height={457}
+                className="home-brand-showcase-img"
+                priority
+              />
+            </div>
             <p className="eyebrow">Architectural plot diagrams for serious listings</p>
             <h1 className="home-title">
               Show the land <em>before the visit.</em>
@@ -138,7 +149,7 @@ export default function Home() {
           <PlotSheet />
         </section>
 
-        <section className="home-proof" aria-label="How Bhurekha AI works">
+        <section className="home-proof" aria-label="How BhuRekha AI works">
           <article className="proof-item">
             <span className="proof-number">01 · INPUT</span>
             <h2 className="proof-title">Enter or upload</h2>

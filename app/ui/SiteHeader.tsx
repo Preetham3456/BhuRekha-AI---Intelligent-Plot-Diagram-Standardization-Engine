@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -9,6 +8,7 @@ import { createSupabaseBrowserClient } from "../../src/lib/supabase/browser";
 const LINKS = [
   { href: "/create", label: "Studio" },
   { href: "/plots", label: "Library" },
+  { href: "/about", label: "About Us" },
   { href: "/privacy", label: "Privacy" },
 ];
 
@@ -67,16 +67,10 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link href="/" className="site-brand" aria-label="Bhurekha AI — From Sketch to Structure home" onClick={close}>
-          <span className="site-brand-logo-wrap">
-            <Image
-              src="/logo.png"
-              alt="Bhurekha AI — From Sketch to Structure"
-              width={902}
-              height={566}
-              className="site-brand-logo"
-              priority
-            />
+        <Link href="/" className="site-brand" aria-label="BhuRekha AI — From Sketch to Structure home" onClick={close}>
+          <span className="site-brand-type">
+            <strong>BhuRekha AI</strong>
+            <small>FROM SKETCH TO STRUCTURE</small>
           </span>
         </Link>
 

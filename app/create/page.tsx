@@ -303,7 +303,7 @@ export default function CreatePage() {
               {STATE_TEXT[state]}
             </span>
             {plotId && (
-              <Link href={`/plots/${plotId}`} className="button-secondary min-h-9 px-3 text-xs">
+              <Link href={`/plots/${plotId}`} className="button-secondary min-h-9 px-3 text-sm">
                 View saved plot ↗
               </Link>
             )}
@@ -352,7 +352,7 @@ export default function CreatePage() {
               aria-pressed={mobileTab === tab.id}
               onClick={() => setMobileTab(tab.id)}
               className={
-                "flex-1 rounded-lg border-0 py-2 text-xs font-semibold transition-colors " +
+                "flex-1 rounded-lg border-0 py-2 text-sm font-semibold transition-colors " +
                 (mobileTab === tab.id
                   ? "bg-[var(--forest)] text-[#f7f4ee]"
                   : "bg-transparent text-[var(--muted)] hover:bg-[var(--paper-tint)]")
@@ -370,7 +370,7 @@ export default function CreatePage() {
             <section className="workspace-card">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2>1. Read a sketch with AI</h2>
-                <Link href="/privacy" className="text-xs font-medium text-[var(--forest)] underline underline-offset-2">
+                <Link href="/privacy" className="text-sm font-medium text-[var(--forest)] underline underline-offset-2">
                   Privacy &amp; handling
                 </Link>
               </div>
@@ -399,14 +399,14 @@ export default function CreatePage() {
                 {aiFile ? (
                   <>
                     <span className="text-sm font-semibold text-[var(--ink)]">{aiFile.name}</span>
-                    <span className="text-xs text-[var(--muted)]">
+                    <span className="text-sm text-[var(--muted)]">
                       {(aiFile.size / 1024).toFixed(0)} KB · Click to replace image
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="text-sm font-semibold text-[var(--ink)]">Choose or drop a plot image</span>
-                    <span className="text-xs text-[var(--muted)]">Supports JPG, PNG, or WebP</span>
+                    <span className="text-sm text-[var(--muted)]">Supports JPG, PNG, or WebP</span>
                   </>
                 )}
               </label>
@@ -552,7 +552,7 @@ export default function CreatePage() {
 
                 <div>
                   <h3 className="form-section-heading">Boundary sides</h3>
-                  <p className="mb-3 text-xs leading-relaxed text-[var(--muted)]">
+                  <p className="mb-3 text-sm leading-relaxed text-[var(--muted)]">
                     Neighbour labels are optional and appear in the detailed sheet only (e.g. Plot 41 or Open land).
                   </p>
                   {adjusted && (
@@ -561,7 +561,7 @@ export default function CreatePage() {
                       <button
                         type="button"
                         onClick={() => setForm((f) => resetShape(f))}
-                        className="button-secondary min-h-8 px-3 text-xs"
+                        className="button-secondary min-h-8 px-3 text-sm"
                       >
                         Reset shape
                       </button>
@@ -622,7 +622,7 @@ export default function CreatePage() {
 
                   {measured && (
                     <div
-                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper-tint)] px-3 py-2 text-xs text-[var(--muted)]"
+                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper-tint)] px-3 py-2 text-sm text-[var(--muted)]"
                       data-testid="measured-area"
                     >
                       <span>
@@ -633,7 +633,7 @@ export default function CreatePage() {
                         <button
                           type="button"
                           onClick={() => change("area", () => ({ area: measured.text }))}
-                          className="button-secondary min-h-7 px-2.5 text-xs"
+                          className="button-secondary min-h-7 px-2.5 text-sm"
                         >
                           Use this area
                         </button>
@@ -676,7 +676,7 @@ export default function CreatePage() {
                               value={form.roads[d].width}
                               onChange={(e) => setRoad(d, { width: e.target.value })}
                             />
-                            <span className="w-6 text-xs font-semibold text-[var(--muted)]">{form.lengthUnit}</span>
+                            <span className="w-6 text-sm font-semibold text-[var(--muted)]">{form.lengthUnit}</span>
                           </div>
                         </div>
                       );
@@ -692,18 +692,18 @@ export default function CreatePage() {
                       {plotAnalysis.area ? (
                         <p className="mt-1 font-semibold tabular-nums">
                           {plotAnalysis.area.value} {AREA_WORD[plotAnalysis.area.unit]}{" "}
-                          <span className="block text-xs font-normal text-[var(--muted)]">
+                          <span className="block text-sm font-normal text-[var(--muted)]">
                             {plotAnalysis.area.quality === "exact" ? "exact dimensions" : "estimate"}
                           </span>
                         </p>
                       ) : (
-                        <p className="mt-1 text-xs text-[var(--muted)]">Add valid sides to calculate.</p>
+                        <p className="mt-1 text-sm text-[var(--muted)]">Add valid sides to calculate.</p>
                       )}
                     </div>
                     <div>
                       <p className="analysis-kicker">Road frontage</p>
                       {plotAnalysis.frontages.length > 0 ? (
-                        <ul className="mt-1 space-y-0.5 text-xs">
+                        <ul className="mt-1 space-y-0.5 text-sm">
                           {plotAnalysis.frontages.map((frontage) => (
                             <li key={frontage.side} className="capitalize">
                               <b>{frontage.side}:</b> {frontage.length} {frontage.unit}
@@ -712,13 +712,13 @@ export default function CreatePage() {
                           ))}
                         </ul>
                       ) : (
-                        <p className="mt-1 text-xs text-[var(--muted)]">Mark road sides above.</p>
+                        <p className="mt-1 text-sm text-[var(--muted)]">Mark road sides above.</p>
                       )}
                     </div>
                     <div>
                       <p className="analysis-kicker">Plot type</p>
                       <p className="mt-1 font-semibold">{plotAnalysis.plotType}</p>
-                      <p className="mt-0.5 text-xs text-[var(--muted)]">From adjoining roads</p>
+                      <p className="mt-0.5 text-sm text-[var(--muted)]">From adjoining roads</p>
                     </div>
                   </div>
                 </section>
@@ -767,7 +767,7 @@ export default function CreatePage() {
                       />
                     </Field>
                   </div>
-                  <p className="mt-2 text-xs text-[var(--muted)]">
+                  <p className="mt-2 text-sm text-[var(--muted)]">
                     Leave as ZONE UNVERIFIED unless the document or lister explicitly specifies the zone.
                   </p>
                 </div>
@@ -798,7 +798,7 @@ export default function CreatePage() {
                             type="button"
                             onClick={() => setForm((f) => ({ ...f, northDeg: deg }))}
                             className={
-                              "min-h-8 rounded-md px-2 text-xs tabular-nums " +
+                              "min-h-8 rounded-md px-2 text-sm tabular-nums " +
                               (form.northDeg === deg ? "bg-[var(--forest)] text-white border-[var(--forest)]" : "")
                             }
                           >
@@ -808,7 +808,7 @@ export default function CreatePage() {
                       </div>
                     </div>
                   </Field>
-                  <p className="mt-1.5 text-xs text-[var(--muted)]">
+                  <p className="mt-1.5 text-sm text-[var(--muted)]">
                     0° means north points straight up the page.
                   </p>
                 </div>
@@ -858,7 +858,7 @@ export default function CreatePage() {
                     disabled={!locked}
                     onClick={() => downloadSvg(svg, `${baseName}-${mode}.svg`)}
                     title={locked ? "Download SVG" : "Approve the diagram first"}
-                    className="button-secondary min-h-9 px-3 py-1.5 text-xs sm:text-sm"
+                    className="button-secondary min-h-9 px-3 py-1.5 text-sm sm:text-sm"
                   >
                     SVG
                   </button>
@@ -867,7 +867,7 @@ export default function CreatePage() {
                     disabled={!locked}
                     onClick={() => downloadPng(svg, w, h, `${baseName}-${mode}.png`)}
                     title={locked ? "Download PNG" : "Approve the diagram first"}
-                    className="button-secondary min-h-9 px-3 py-1.5 text-xs sm:text-sm"
+                    className="button-secondary min-h-9 px-3 py-1.5 text-sm sm:text-sm"
                   >
                     PNG
                   </button>
@@ -875,7 +875,7 @@ export default function CreatePage() {
                 </div>
               </div>
 
-              <p className="mb-3 text-xs text-[var(--muted)]">
+              <p className="mb-3 text-sm text-[var(--muted)]">
                 {mode === "thumbnail"
                   ? "Thumbnail: clean card for property listings."
                   : "Detailed: full architectural sheet with corners, dimensions, and neighbours."}
@@ -894,14 +894,14 @@ export default function CreatePage() {
               )}
 
               {!plot.terrain_data && (
-                <p className="mt-2.5 text-xs text-[var(--muted)]">
+                <p className="mt-2.5 text-sm text-[var(--muted)]">
                   2D view active · Use &quot;3D terrain demo&quot; above to inspect elevation preview.
                 </p>
               )}
               {plot.terrain_data?.source === "demo" && !locked && (
                 <button
                   type="button"
-                  className="mt-2 border-0 bg-transparent p-0 text-xs text-[var(--muted)] underline"
+                  className="mt-2 border-0 bg-transparent p-0 text-sm text-[var(--muted)] underline"
                   onClick={() => {
                     setDemoTerrainEnabled(false);
                     setView3d(false);
@@ -928,7 +928,7 @@ export default function CreatePage() {
                     </p>
                     <span className="badge badge-ok">Exports unlocked</span>
                   </div>
-                  <p className="text-xs text-[var(--muted)]">
+                  <p className="text-sm text-[var(--muted)]">
                     Approved {new Date(approvedAt!).toLocaleString()}.
                   </p>
                   {save.status === "saving" && (
@@ -942,19 +942,19 @@ export default function CreatePage() {
                     </p>
                   )}
                   {save.status === "saved" && save.thumb && (
-                    <p className="text-xs">
+                    <p className="text-sm">
                       <a href={save.thumb} target="_blank" rel="noreferrer" className="text-link">
                         Open stored thumbnail ↗
                       </a>
                     </p>
                   )}
                   {save.status === "saved" && save.renderError && (
-                    <p className="notice notice-danger text-xs" role="alert">
+                    <p className="notice notice-danger text-sm" role="alert">
                       Saved, but diagram assets could not be generated. Use Refresh on Saved plots.
                     </p>
                   )}
                   {save.status === "error" && (
-                    <div className="notice notice-danger space-y-1 text-xs" role="alert" data-testid="save-error">
+                    <div className="notice notice-danger space-y-1 text-sm" role="alert" data-testid="save-error">
                       <p>
                         Approved, but could not save to library: {save.message}{" "}
                         <button
@@ -989,14 +989,14 @@ export default function CreatePage() {
                     <button type="button" onClick={approve} disabled={!canApprove} className="button-primary">
                       Approve diagram
                     </button>
-                    <span className="text-xs font-medium text-[var(--muted)]" aria-live="polite">
+                    <span className="text-sm font-medium text-[var(--muted)]" aria-live="polite">
                       {canApprove
                         ? "Ready to lock and unlock SVG, PNG & DXF exports."
                         : `${blockerCount} item${blockerCount > 1 ? "s" : ""} remaining before approval`}
                     </span>
                   </div>
                   {!canApprove && (
-                    <ul className="list-disc space-y-1 pl-5 text-xs text-[var(--ink-soft)]" data-testid="blockers">
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--ink-soft)]" data-testid="blockers">
                       {block.errors.map((e, i) => (
                         <li key={"e" + i}>{e.message}</li>
                       ))}
@@ -1027,7 +1027,7 @@ export default function CreatePage() {
                   <ul className="mt-2 space-y-2">
                     {issues.map((i, idx) => (
                       <li key={idx} className={SEV_STYLE[i.severity]}>
-                        <span className="mr-2 text-xs font-bold uppercase">{i.severity}</span>
+                        <span className="mr-2 text-sm font-bold uppercase">{i.severity}</span>
                         {i.message}
                       </li>
                     ))}
@@ -1038,7 +1038,7 @@ export default function CreatePage() {
               {aiDraft && (
                 <div className="workspace-card">
                   <h2>Changes from AI draft</h2>
-                  <p className="mb-3 text-xs text-[var(--muted)]">
+                  <p className="mb-3 text-sm text-[var(--muted)]">
                     Corrections are logged alongside the approved record for quality tracking.
                   </p>
                   {corrections.length === 0 ? (

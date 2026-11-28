@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import AuthForm from "../ui/AuthForm";
 
@@ -7,7 +8,16 @@ export default function SignupPage() {
       <div className="auth-layout">
         <aside className="auth-aside">
           <div>
-            <small>Open a workspace</small>
+            <div className="auth-brand-logo-wrap">
+              <Image
+                src="/logo-v2.png"
+                alt="BhuRekha AI — From Sketch to Structure"
+                width={752}
+                height={457}
+                className="auth-brand-logo"
+              />
+            </div>
+            <p className="auth-aside-label">Open a workspace</p>
             <h2>A private place for approved plots.</h2>
             <p>Save diagrams, versions, and the details you confirmed.</p>
           </div>
