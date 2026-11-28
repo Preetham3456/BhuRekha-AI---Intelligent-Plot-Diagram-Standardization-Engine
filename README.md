@@ -1,6 +1,6 @@
-# SellMyPlot
+# BhuRekha AI
 
-SellMyPlot turns plot measurements into consistent listing diagrams. AI can help read a sketch, a person reviews and approves the extracted values, and the app's geometry and SVG renderer draw the final diagram from that approved data.
+BhuRekha AI turns plot measurements into consistent listing diagrams. AI can help read a sketch, a person reviews and approves the extracted values, and the app's geometry and SVG renderer draw the final diagram from that approved data.
 
 ## What the app includes
 
