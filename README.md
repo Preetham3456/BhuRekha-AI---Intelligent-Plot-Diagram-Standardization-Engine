@@ -27,7 +27,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://bhurekha-ai.vercel.app](http://localhost:3000).
 
 ### Environment variables
 
