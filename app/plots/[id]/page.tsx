@@ -30,69 +30,137 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
 
   const geometry = plot ? PlotGeometry.safeParse(plot.verified_geometry) : null;
   const analysis = geometry?.success ? analyzePlot(geometry.data) : null;
+  const plotNum = geometry?.success ? geometry.data.plot_number : null;
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 text-gray-900 md:p-6">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">Saved plot</h1>
-          <Link href="/plots" className="text-sm text-gray-500 underline">All plots</Link>
-          <SignOutButton />
+    <main className="page-surface">
+      <div className="page-container-narrow">
+        <div className="workflow-heading">
+          <div>
+            <p className="eyebrow">Saved Library / Plot Record</p>
+            <h1>{plotNum ? `Plot ${plotNum}` : "Plot details"}</h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/plots" className="button-secondary">
+              ← All saved plots
+            </Link>
+            <SignOutButton />
+          </div>
         </div>
 
-        {error && <p className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">Could not load this plot. Check the database setup and try again.</p>}
+        {error && (
+          <p className="notice notice-danger" role="alert">
+            Could not load this plot. Check the database setup and try again.
+          </p>
+        )}
+
         {!error && !plot && (
-          <section className="rounded-xl border border-gray-200 bg-white p-6">
-            <h2 className="text-lg font-bold">Plot not found</h2>
-            <p className="mt-2 text-sm text-gray-600">The link may be old, or this plot may have been removed.</p>
-            <Link href="/plots" className="mt-4 inline-flex rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-50">
+          <section className="surface-card p-6 sm:p-8">
+            <h2 className="section-title">Plot not found</h2>
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              The link may be expired, or this plot may have been removed from your account.
+            </p>
+            <Link href="/plots" className="button-secondary mt-5">
               Browse saved plots
             </Link>
           </section>
         )}
 
         {plot && (
-          <div className="space-y-4">
-            <p className="text-sm text-gray-600">
-              State: <b>{plot.verification_state}</b> <span aria-hidden="true">·</span> Style {plot.style_version} <span aria-hidden="true">·</span> Updated{" "}
-              <time dateTime={plot.updated_at}>{new Date(plot.updated_at).toLocaleString()}</time>
-            </p>
-            {analysis && <section className="rounded-xl border border-blue-200 bg-blue-50/60 p-4" aria-label="Automatic plot analysis">
-              <h2 className="text-sm font-bold text-blue-950">Automatic plot analysis</h2>
-              <div className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-                <div><p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Area from geometry</p><p className="mt-1 font-semibold">{analysis.area ? `${analysis.area.value} ${AREA_WORD[analysis.area.unit]}` : "Unavailable"}</p><p className="text-xs text-gray-500">{analysis.area?.quality === "exact" ? "Derived from exact dimensions" : analysis.area ? "Estimated from representative geometry" : "Check boundary dimensions"}</p></div>
-                <div><p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Road frontage</p>{analysis.frontages.length ? <ul className="mt-1 space-y-0.5">{analysis.frontages.map((frontage) => <li key={frontage.side} className="capitalize">{frontage.side}: {fmtLength(frontage.length, frontage.unit)}</li>)}</ul> : <p className="mt-1 text-gray-600">No road sides marked</p>}</div>
-                <div><p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Plot type</p><p className="mt-1 font-semibold">{analysis.plotType}</p><p className="text-xs text-gray-500">Detected from adjoining marked road sides</p></div>
-              </div>
-            </section>}
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+              <span className="badge badge-ok capitalize">{plot.verification_state}</span>
+              <span className="badge badge-muted">Style {plot.style_version}</span>
+              <span>
+                Updated <time dateTime={plot.updated_at}>{new Date(plot.updated_at).toLocaleString()}</time>
+              </span>
+            </div>
+
+            {analysis && (
+              <section className="analysis-card" aria-label="Automatic plot analysis">
+                <h2>Automatic plot analysis</h2>
+                <div className="mt-3 grid gap-4 text-sm sm:grid-cols-3">
+                  <div>
+                    <p className="analysis-kicker">Area from geometry</p>
+                    <p className="mt-1 font-semibold tabular-nums">
+                      {analysis.area ? `${analysis.area.value} ${AREA_WORD[analysis.area.unit]}` : "Unavailable"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
+                      {analysis.area?.quality === "exact"
+                        ? "Derived from exact dimensions"
+                        : analysis.area
+                          ? "Estimated from representative shape"
+                          : "Check boundary dimensions"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="analysis-kicker">Road frontage</p>
+                    {analysis.frontages.length ? (
+                      <ul className="mt-1 space-y-0.5">
+                        {analysis.frontages.map((frontage) => (
+                          <li key={frontage.side} className="capitalize">
+                            <b>{frontage.side}:</b> {fmtLength(frontage.length, frontage.unit)}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-xs text-[var(--muted)]">No road sides marked</p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="analysis-kicker">Plot type</p>
+                    <p className="mt-1 font-semibold">{analysis.plotType}</p>
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">Detected from adjoining road sides</p>
+                  </div>
+                </div>
+              </section>
+            )}
+
             {geometry?.success && geometry.data.terrain_data && <TerrainViewer plot={geometry.data} />}
-            <section className="rounded-xl border border-blue-200 bg-white p-4">
-              <h2 className="text-sm font-bold">CAD drawing</h2>
-              <p className="my-2 text-xs text-gray-600">Editable DXF layers use local feet coordinates. This plot is marked {plot.verified_geometry?.geometry_mode === "exact" ? "exact dimensional geometry" : "representative geometry, not to scale"}; it is not georeferenced.</p>
+
+            <section className="surface-card p-5 sm:p-6">
+              <h2 className="section-title">CAD export</h2>
+              <p className="mt-1.5 mb-3 text-xs leading-relaxed text-[var(--muted)]">
+                Editable DXF layers use local feet coordinates. Marked{" "}
+                {plot.verified_geometry?.geometry_mode === "exact"
+                  ? "exact dimensional geometry"
+                  : "representative geometry, not to scale"}
+                ; not georeferenced.
+              </p>
               <DownloadDxfButton plot={plot.verified_geometry} />
             </section>
+
             {plot.svg_thumbnail && (
-              <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <h2 className="mb-2 text-sm font-bold">Thumbnail</h2>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={svgSrc(plot.svg_thumbnail)} alt="Thumbnail diagram" className="w-full max-w-xl" />
+              <div className="surface-card overflow-hidden p-5 sm:p-6">
+                <h2 className="section-title mb-3">Listing preview</h2>
+                <div className="plotbox p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={svgSrc(plot.svg_thumbnail)} alt="Thumbnail diagram" className="mx-auto w-full max-w-xl" />
+                </div>
               </div>
             )}
+
             {plot.svg_detailed && (
-              <div className="rounded-xl border border-gray-200 bg-white p-3">
-                <h2 className="mb-2 text-sm font-bold">Detailed</h2>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={svgSrc(plot.svg_detailed)} alt="Detailed diagram" className="w-full" />
+              <div className="surface-card overflow-hidden p-5 sm:p-6">
+                <h2 className="section-title mb-3">Technical drawing</h2>
+                <div className="plotbox p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={svgSrc(plot.svg_detailed)} alt="Detailed diagram" className="w-full" />
+                </div>
               </div>
             )}
-            <div className="rounded-xl border border-gray-200 bg-white p-3">
-              <h2 className="mb-2 text-sm font-bold">Versions</h2>
+
+            <div className="surface-card p-5 sm:p-6">
+              <h2 className="section-title mb-3">Version history</h2>
               {(versions ?? []).length === 0 ? (
-                <p className="text-sm text-gray-500">No version history is available.</p>
+                <p className="text-sm text-[var(--muted)]">No version history is available.</p>
               ) : (
-                <ol className="space-y-1 text-sm">
+                <ol className="space-y-1.5 text-sm text-[var(--ink-soft)]">
                   {(versions ?? []).map((v) => (
-                    <li key={v.version}>Version {v.version}: <time dateTime={v.created_at}>{new Date(v.created_at).toLocaleString()}</time></li>
+                    <li key={v.version} className="flex items-center gap-2">
+                      <span className="badge badge-muted tabular-nums">v{v.version}</span>
+                      <time dateTime={v.created_at}>{new Date(v.created_at).toLocaleString()}</time>
+                    </li>
                   ))}
                 </ol>
               )}

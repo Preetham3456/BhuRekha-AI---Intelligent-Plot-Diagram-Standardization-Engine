@@ -353,7 +353,7 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
     const markX = L.marginX, markY = 29;
     parts.push(`<path d="M ${markX} ${markY + 8} L ${markX + 29} ${markY} L ${markX + 50} ${markY + 14} L ${markX + 44} ${markY + 46} L ${markX + 10} ${markY + 48} Z" fill="#EFF6FF" stroke="${S.accent}" stroke-width="2.5"/>`);
     parts.push(`<circle cx="${markX + 13}" cy="${markY + 11}" r="3" fill="${S.accent}"/><circle cx="${markX + 36}" cy="${markY + 9}" r="3" fill="${S.accent}"/><circle cx="${markX + 42}" cy="${markY + 37}" r="3" fill="${S.accent}"/><circle cx="${markX + 12}" cy="${markY + 39}" r="3" fill="${S.accent}"/>`);
-    parts.push(text(L.marginX + 68, 38, "SELLMYPLOT  /  LAND PARCEL RECORD", 16, { weight: 700, fill: S.accent, anchor: "start" }));
+    parts.push(text(L.marginX + 68, 38, "BHUREKHA AI  /  LAND PARCEL RECORD", 16, { weight: 700, fill: S.accent, anchor: "start" }));
     parts.push(text(L.marginX + 68, 82, "PLOT PLAN", 36, { weight: 800, anchor: "start" }));
     parts.push(text(L.marginX + 68, 119, `${plotTitle}${plot.survey_number ? `   ·   SURVEY ${plot.survey_number}` : ""}`, 20, { weight: 600, fill: S.mutedInk, anchor: "start" }));
     parts.push(`<rect x="12" y="12" width="10" height="${h - 24}" fill="${S.accent}"/>`);
@@ -412,7 +412,7 @@ export function renderPlot(plot: PlotGeometry, opts: { mode: RenderMode; frame?:
       if (i > 0) parts.push(`<line x1="${x - 18}" y1="${footY - 4}" x2="${x - 18}" y2="${h - 22}" stroke="${S.rule}" stroke-width="1"/>`);
     });
     parts.push(`<line x1="${L.marginX}" y1="${footY - 16}" x2="${w - L.marginX}" y2="${footY - 16}" stroke="${S.ink}" stroke-width="1.5"/>`);
-    parts.push(text(w - L.marginX, h - 32, `SELLMYPLOT  ·  ${S.version.toUpperCase()}`, 13, { weight: 700, fill: S.mutedInk, anchor: "end" }));
+    parts.push(text(w - L.marginX, h - 32, `BHUREKHA AI  ·  ${S.version.toUpperCase()}`, 13, { weight: 700, fill: S.mutedInk, anchor: "end" }));
   } else {
     if (plot.facing) parts.push(text(L.marginX, fy, `${plot.facing.toUpperCase()} FACING`, F.footer, { weight: 700, anchor: "start" }));
     if (g.mode === "representative") parts.push(text(w - L.marginX, fy, "Representative · not survey scale", F.caption, { fill: S.mutedInk, anchor: "end", italic: true }));

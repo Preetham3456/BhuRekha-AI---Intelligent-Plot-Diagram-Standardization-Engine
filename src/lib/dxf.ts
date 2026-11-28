@@ -267,7 +267,7 @@ export function buildPlotDxf(plot: PlotGeometry): DxfBuild {
   entities.push(polyline("SHEET_BORDER", panel));
   entities.push(line("SHEET_BORDER", { x: panelX, y: panelTop - headerH }, { x: panelX + panelW, y: panelTop - headerH }));
   const titleY = panelTop - labelH * 1.65;
-  entities.push(text("ANNOTATION", "SELLMYPLOT  |  LAND PARCEL PLAN", { x: panelX + labelH * 0.8, y: titleY }, labelH * 1.15));
+  entities.push(text("ANNOTATION", "BHUREKHA AI  |  LAND PARCEL PLAN", { x: panelX + labelH * 0.8, y: titleY }, labelH * 1.15));
   entities.push(text("ANNOTATION", "BOUNDARY, AREA & ROAD FRONTAGE PLAN", { x: panelX + labelH * 0.8, y: panelTop - labelH * 3.1 }, labelH * 0.72));
 
   let rowY = panelTop - headerH - labelH * 1.05;

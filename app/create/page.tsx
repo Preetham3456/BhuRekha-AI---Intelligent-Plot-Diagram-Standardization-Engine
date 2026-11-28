@@ -23,6 +23,7 @@ import { TerrainData } from "../../src/lib/schema";
 import { analyzePlot } from "../../src/lib/plotAnalysis";
 
 type Dir = (typeof DIRS)[number];
+type MobileTab = "input" | "diagram" | "review";
 
 type SaveState =
   | { status: "idle" }
@@ -43,16 +44,16 @@ type DetectedParcel = { label: string; note?: string | null };
 // What the real AI returned, kept so it can be stored untouched when the plot is approved.
 type AiInfo = { raw: unknown; model: string; promptVersion: string; sourceType: string };
 
-const INPUT = "w-full rounded border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 disabled:bg-gray-100 disabled:text-gray-500";
+const INPUT = "field-input";
 const SEV_STYLE: Record<Severity, string> = {
-  error: "border-red-300 bg-red-50 text-red-800",
-  warning: "border-amber-300 bg-amber-50 text-amber-900",
-  info: "border-gray-200 bg-gray-50 text-gray-600",
+  error: "notice notice-danger",
+  warning: "notice notice-warn",
+  info: "notice",
 };
 const STATE_BADGE = {
-  verified: "bg-green-100 text-green-800",
-  needs_review: "bg-amber-100 text-amber-900",
-  unverified: "bg-gray-200 text-gray-700",
+  verified: "badge badge-ok",
+  needs_review: "badge badge-warn",
+  unverified: "badge badge-muted",
 } as const;
 const STATE_TEXT = { verified: "Verified", needs_review: "Needs review", unverified: "Not verified" } as const;
 const DEMO_TERRAIN = TerrainData.parse(terrainFixture);
@@ -60,7 +61,7 @@ const DEMO_TERRAIN = TerrainData.parse(terrainFixture);
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</span>
+      <span className="field-label mb-1.5 block uppercase">{label}</span>
       {children}
     </label>
   );
@@ -69,13 +70,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export default function CreatePage() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const [mode, setMode] = useState<RenderMode>("thumbnail");
+  const [mobileTab, setMobileTab] = useState<MobileTab>("input");
   const [demoTerrainEnabled, setDemoTerrainEnabled] = useState(false);
   const [view3d, setView3d] = useState(false);
-  const [aiDraft, setAiDraft] = useState<FormState | null>(null); // the AI draft (real or simulated), kept to log corrections
+  const [aiDraft, setAiDraft] = useState<FormState | null>(null);
   const [approvedAt, setApprovedAt] = useState<string | null>(null);
   const [source, setSource] = useState<{ url: string; name: string } | null>(null);
   const [save, setSave] = useState<SaveState>({ status: "idle" });
-  const [plotId, setPlotId] = useState<string | null>(null); // set after the first save; re-approval adds a version to it
+  const [plotId, setPlotId] = useState<string | null>(null);
 
   // ---- real AI extraction ----
   const [aiFile, setAiFile] = useState<File | null>(null);
@@ -207,7 +209,8 @@ export default function CreatePage() {
   }, [form, state, demoTerrainEnabled]);
   const issues = useMemo(() => validatePlot(plot), [plot]);
   const block = blockers(items, issues);
-  const canApprove = !locked && block.items.length === 0 && block.errors.length === 0;
+  const blockerCount = block.items.length + block.errors.length;
+  const canApprove = !locked && blockerCount === 0;
   const corrections = useMemo(() => (aiDraft ? diffForms(aiDraft, form) : []), [aiDraft, form]);
   const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
   const measured = useMemo(() => measuredArea(form), [form]);
@@ -222,9 +225,9 @@ export default function CreatePage() {
 
   const lengthFields: { key: Dir; label: string }[] = three
     ? [
-        { key: "south", label: "Base (south side)" },
-        { key: "east", label: "Right side (east)" },
-        { key: "west", label: "Left side (west)" },
+        { key: "south", label: "Base (south)" },
+        { key: "east", label: "Right (east)" },
+        { key: "west", label: "Left (west)" },
       ]
     : [
         { key: "north", label: "North side" },
@@ -286,241 +289,101 @@ export default function CreatePage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 p-4 text-gray-900 md:p-6">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold">Create plot diagram</h1>
-          <div className="flex gap-4 text-sm text-gray-500 underline">
-            <Link href="/plots">Saved plots</Link>
-            <Link href="/">Home</Link>
+    <main className="page-surface workflow-page">
+      <div className="page-container">
+        {/* Studio Header */}
+        <div className="workflow-heading">
+          <div>
+            <p className="eyebrow">Plot Diagram Studio</p>
+            <h1>Create a plot diagram</h1>
+            <p>Upload a sketch or enter measurements, verify every figure, then approve to unlock exports.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span data-testid="state-badge" className={STATE_BADGE[state]}>
+              {STATE_TEXT[state]}
+            </span>
+            {plotId && (
+              <Link href={`/plots/${plotId}`} className="button-secondary min-h-9 px-3 text-xs">
+                View saved plot ↗
+              </Link>
+            )}
           </div>
         </div>
 
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-gray-500">Examples:</span>
+        {/* Presets Bar */}
+        <div className="workflow-tools">
+          <span className="workflow-tools-label">Quick start</span>
           {PRESETS.filter((p) => !p.ai).map((p) => (
-            <button key={p.label} onClick={() => loadPreset(p)}
-              className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm hover:bg-gray-100">
+            <button key={p.label} type="button" onClick={() => loadPreset(p)} className="chip">
               {p.label}
             </button>
           ))}
           {PRESETS.filter((p) => p.ai).map((p) => (
-            <button key={p.label} onClick={() => loadPreset(p)}
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => loadPreset(p)}
               title="A simulated AI result with some uncertain values, to practise the review step"
-              className="rounded-full border border-amber-400 bg-amber-50 px-3 py-1 text-sm hover:bg-amber-100">
-              {p.label} (simulated)
+              className="chip chip-warn"
+            >
+              {p.label} (AI sim)
             </button>
           ))}
-          <button type="button" onClick={loadTerrainDemo}
-            className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-900 hover:bg-emerald-100">
+          <button type="button" onClick={loadTerrainDemo} className="chip">
             3D terrain demo
           </button>
-          <button onClick={clearAll}
-            className="rounded-full border border-gray-300 bg-white px-3 py-1 text-sm text-gray-500 hover:bg-gray-100">
-            Clear all
+          <button type="button" onClick={clearAll} className="chip chip-quiet ml-auto">
+            Reset form
           </button>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* ---------------- FORM ---------------- */}
-          <section className="rounded-xl border border-gray-200 bg-white p-4">
-            <fieldset disabled={locked} className="min-w-0 space-y-5">
-              {locked && (
-                <p className="rounded border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800">
-                  This diagram is approved and locked. Use &quot;Edit again&quot; to change it.
-                </p>
-              )}
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Shape">
-                  <select className={INPUT} value={form.shape}
-                    onChange={(e) => setForm((f) => setShape(f, e.target.value as FormState["shape"]))}>
-                    <option value="four">Four sides</option>
-                    <option value="three">Triangle (three sides)</option>
-                  </select>
-                </Field>
-                <Field label="Length unit">
-                  <select className={INPUT} value={form.lengthUnit}
-                    onChange={(e) => setForm((f) => ({ ...f, lengthUnit: e.target.value as FormState["lengthUnit"] }))}>
-                    <option value="ft">Feet</option>
-                    <option value="m">Metres</option>
-                  </select>
-                </Field>
+        {/* Mobile Tab Switcher */}
+        <div className="mobile-studio-tabs mb-4 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--paper)] p-1 shadow-sm">
+          {(
+            [
+              { id: "input", label: "1. Input & AI" },
+              { id: "diagram", label: "2. Diagram" },
+              { id: "review", label: blockerCount > 0 ? `3. Review (${blockerCount})` : "3. Review" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={mobileTab === tab.id}
+              onClick={() => setMobileTab(tab.id)}
+              className={
+                "flex-1 rounded-lg border-0 py-2 text-xs font-semibold transition-colors " +
+                (mobileTab === tab.id
+                  ? "bg-[var(--forest)] text-[#f7f4ee]"
+                  : "bg-transparent text-[var(--muted)] hover:bg-[var(--paper-tint)]")
+              }
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="workflow-grid grid gap-6 md:grid-cols-12">
+          {/* ---------------- LEFT COLUMN: AI READER + FORM ---------------- */}
+          <div className={`min-w-0 space-y-5 md:col-span-6 ${mobileTab === "input" ? "block" : "hidden md:block"}`}>
+            {/* AI Sketch Reader */}
+            <section className="workspace-card">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2>1. Read a sketch with AI</h2>
+                <Link href="/privacy" className="text-xs font-medium text-[var(--forest)] underline underline-offset-2">
+                  Privacy &amp; handling
+                </Link>
               </div>
-
-              <div>
-                <h2 className="mb-1 text-sm font-bold">Sides</h2>
-              <p className="mb-2 text-xs text-gray-500">
-                  The neighbour box is optional and appears in the detailed view only. Fill it in only if the
-                  document or lister states it, for example Plot 41 or Open land.
-                </p>
-                {adjusted && (
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                    <span>Shape adjusted by dragging corners. Side lengths below are measured from the drawing.</span>
-                    <button onClick={() => setForm((f) => resetShape(f))}
-                      className="rounded border border-amber-400 bg-white px-2 py-1 font-semibold hover:bg-amber-100">
-                      Reset shape
-                    </button>
-                  </div>
-                )}
-                <div className="grid grid-cols-2 gap-x-3 gap-y-3">
-                  {lengthFields.map((f) => (
-                    <div key={f.key} className="space-y-1.5">
-                      <Field label={f.label}>
-                        <input className={INPUT} inputMode="decimal" placeholder="e.g. 60"
-                          disabled={adjusted}
-                          value={shownLength(f.key)}
-                          onChange={(e) => change(sideKey(f.key), () => ({ [f.key]: e.target.value }))} />
-                      </Field>
-                      <input className={INPUT} placeholder="Neighbour (optional)"
-                        value={form.adjacent[f.key]} onChange={(e) => setAdj(f.key, e.target.value)} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Area">
-                  <input className={INPUT} inputMode="decimal" placeholder="e.g. 600"
-                    value={form.area} onChange={(e) => change("area", () => ({ area: e.target.value }))} />
-                </Field>
-                <Field label="Area unit">
-                  <select className={INPUT} value={form.areaUnit}
-                    onChange={(e) => change("area", () => ({ areaUnit: e.target.value as FormState["areaUnit"] }))}>
-                    <option value="sq_yd">Sq yd</option>
-                    <option value="gaj">Gaj</option>
-                    <option value="sq_ft">Sq ft</option>
-                    <option value="sq_m">Sq m</option>
-                    <option value="acre">Acre</option>
-                    <option value="guntha">Guntha</option>
-                    <option value="cent">Cent</option>
-                  </select>
-                </Field>
-              </div>
-
-              {measured && (
-                <div className="-mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500" data-testid="measured-area">
-                  <span>
-                    {measured.quality === "exact" ? "Calculated from exact dimensions:" : "Estimated from representative geometry:"} <b>{measured.text} {AREA_WORD[form.areaUnit]}</b>.
-                  </span>
-                  {areaDiffers && (
-                    <button type="button"
-                      onClick={() => change("area", () => ({ area: measured.text }))}
-                      className="rounded border border-gray-300 bg-white px-2 py-0.5 font-semibold text-gray-700 hover:bg-gray-100">
-                      Use this area
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div>
-                <h2 className="mb-2 text-sm font-bold">Roads</h2>
-                <div className="space-y-2">
-                  {DIRS.map((d) => {
-                    const disabled = three && d === "north";
-                    return (
-                      <div key={d} className="flex items-center gap-3">
-                        <label className="flex w-28 items-center gap-2 text-sm capitalize">
-                          <input type="checkbox" disabled={disabled} checked={form.roads[d].on && !disabled}
-                            onChange={(e) => setRoad(d, { on: e.target.checked })} />
-                          {d} road
-                        </label>
-                        <input className={INPUT + " max-w-32"} inputMode="decimal" placeholder="width"
-                          disabled={disabled || !form.roads[d].on}
-                          value={form.roads[d].width} onChange={(e) => setRoad(d, { width: e.target.value })} />
-                        <span className="text-sm text-gray-500">{form.lengthUnit}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <section className="rounded-lg border border-blue-200 bg-blue-50/60 p-3" aria-label="Automatic plot analysis" data-testid="plot-analysis">
-                <h2 className="text-sm font-bold text-blue-950">Automatic plot analysis</h2>
-                <div className="mt-2 grid gap-3 text-xs sm:grid-cols-3">
-                  <div>
-                    <p className="font-semibold uppercase tracking-wide text-blue-800">Area</p>
-                    {plotAnalysis.area
-                      ? <p className="mt-1 font-semibold text-gray-900">{plotAnalysis.area.value} {AREA_WORD[plotAnalysis.area.unit]} <span className="font-normal text-gray-500">({plotAnalysis.area.quality === "exact" ? "exact dimensions" : "estimate"})</span></p>
-                      : <p className="mt-1 text-gray-600">Add valid side measurements to calculate.</p>}
-                  </div>
-                  <div>
-                    <p className="font-semibold uppercase tracking-wide text-blue-800">Road frontage</p>
-                    {plotAnalysis.frontages.length > 0
-                      ? <ul className="mt-1 space-y-0.5 text-gray-800">{plotAnalysis.frontages.map((frontage) => <li key={frontage.side} className="capitalize"><b>{frontage.side}:</b> {frontage.length} {frontage.unit}{frontage.roadWidth === null ? " · road width unknown" : ` · ${frontage.roadWidth} ${frontage.roadUnit} road`}</li>)}</ul>
-                      : <p className="mt-1 text-gray-600">Mark road-facing sides to detect frontage.</p>}
-                  </div>
-                  <div>
-                    <p className="font-semibold uppercase tracking-wide text-blue-800">Plot type</p>
-                    <p className="mt-1 font-semibold text-gray-900">{plotAnalysis.plotType}</p>
-                    <p className="mt-0.5 text-gray-500">Based on roads marked on adjoining sides.</p>
-                  </div>
-                </div>
-              </section>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Facing">
-                  <select className={INPUT} value={form.facing}
-                    onChange={(e) => change("facing", () => ({ facing: e.target.value as FormState["facing"] }))}>
-                    <option value="">Not specified</option>
-                    <option value="north">North</option>
-                    <option value="south">South</option>
-                    <option value="east">East</option>
-                    <option value="west">West</option>
-                  </select>
-                </Field>
-                <Field label="Zone">
-                  <select className={INPUT} value={form.zone}
-                    onChange={(e) => change("zone", () => ({ zone: e.target.value as FormState["zone"] }))}>
-                    {Object.entries(styleV2.zones).map(([key, z]) => (
-                      <option key={key} value={key}>{z.name}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Plot number">
-                  <input className={INPUT} value={form.plotNumber}
-                    onChange={(e) => change("plot_number", () => ({ plotNumber: e.target.value }))} />
-                </Field>
-                <Field label="Survey number">
-                  <input className={INPUT} value={form.surveyNumber}
-                    onChange={(e) => change("survey_number", () => ({ surveyNumber: e.target.value }))} />
-                </Field>
-              </div>
-              <p className="text-xs text-gray-500">
-                Only the zone you choose is used. If it is not known, leave it as ZONE UNVERIFIED. Never guess it.
+              <p className="mt-1 mb-3.5 text-sm text-[var(--muted)]">
+                Upload a rough sketch, sale deed, or survey sheet. Uncertain numbers stay flagged for your review.
               </p>
 
-              <div>
-                <Field label="North direction on the drawing (degrees)">
-                  <div className="flex items-center gap-3">
-                    <input type="range" min={0} max={359} className="flex-1"
-                      aria-label="North direction slider"
-                      value={Number(form.northDeg) || 0}
-                      onChange={(e) => setForm((f) => ({ ...f, northDeg: e.target.value }))} />
-                    <input className={INPUT + " max-w-24"} inputMode="decimal" aria-label="North direction degrees"
-                      value={form.northDeg}
-                      onChange={(e) => setForm((f) => ({ ...f, northDeg: e.target.value }))} />
-                  </div>
-                </Field>
-                <p className="mt-1 text-xs text-gray-500">
-                  0 means north points up the page. Turn it if the sketch shows north rotated.
-                </p>
-              </div>
-            </fieldset>
-          </section>
-
-          {/* ---------------- RIGHT SIDE ---------------- */}
-          <section className="space-y-4">
-            {/* read a sketch with the AI */}
-            <div className="rounded-xl border border-gray-200 bg-white p-4">
-              <h2 className="mb-1 text-sm font-bold">Read a sketch with AI (optional)</h2>
-                <p className="mb-2 text-xs text-gray-500">
-                The AI fills the form. Anything unclear is left empty and highlighted for you to check.
-                Use fictional or anonymized sketches while testing.{" "}
-                <Link href="/privacy" className="font-semibold underline">Read how uploaded documents are handled.</Link>
-              </p>
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload original image"
-                  className="block text-sm"
+              <label className="upload-dropzone mb-3">
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-label="Upload original image"
+                  className="sr-only"
                   onChange={(e) => {
                     const file = e.target.files?.[0] ?? null;
                     setAiFile(file);
@@ -528,213 +391,668 @@ export default function CreatePage() {
                     setDetectedParcels([]);
                     setSubjectParcel("");
                     setSource(file ? { url: URL.createObjectURL(file), name: file.name } : null);
-                  }} />
-                <select value={sourceType} onChange={(e) => {
-                  setSourceType(e.target.value);
-                  setAiStatus({ status: "idle" });
-                  setDetectedParcels([]);
-                  setSubjectParcel("");
-                }}
-                  className="rounded border border-gray-300 bg-white px-2 py-1.5 text-sm">
+                  }}
+                />
+                <svg viewBox="0 0 24 24" fill="none" className="size-6 text-[var(--forest)]" aria-hidden="true">
+                  <path d="M12 15V4m0 0-4 4m4-4 4 4M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {aiFile ? (
+                  <>
+                    <span className="text-sm font-semibold text-[var(--ink)]">{aiFile.name}</span>
+                    <span className="text-xs text-[var(--muted)]">
+                      {(aiFile.size / 1024).toFixed(0)} KB · Click to replace image
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-sm font-semibold text-[var(--ink)]">Choose or drop a plot image</span>
+                    <span className="text-xs text-[var(--muted)]">Supports JPG, PNG, or WebP</span>
+                  </>
+                )}
+              </label>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <select
+                  aria-label="Document type"
+                  value={sourceType}
+                  onChange={(e) => {
+                    setSourceType(e.target.value);
+                    setAiStatus({ status: "idle" });
+                    setDetectedParcels([]);
+                    setSubjectParcel("");
+                  }}
+                  className="field-input flex-1 sm:max-w-[11rem]"
+                >
                   <option value="rough_sketch">Rough sketch</option>
                   <option value="sale_deed">Sale deed</option>
-                  <option value="survey">Survey</option>
+                  <option value="survey">Survey sheet</option>
                 </select>
-                <button onClick={runAi} disabled={!aiFile || aiStatus.status === "reading" || aiStatus.status === "detecting"}
-                  className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-40">
+                <button
+                  type="button"
+                  onClick={runAi}
+                  disabled={!aiFile || aiStatus.status === "reading" || aiStatus.status === "detecting"}
+                  className="button-primary flex-1 sm:flex-none"
+                >
                   {aiStatus.status === "detecting"
-                    ? "Finding parcels..."
+                    ? "Scanning parcels…"
                     : aiStatus.status === "reading"
-                      ? "Reading..."
+                      ? "Reading sketch…"
                       : "Read with AI"}
                 </button>
               </div>
+
               {aiStatus.status === "selecting" && (
-                <div className="mb-2 space-y-2 rounded border border-amber-300 bg-amber-50 p-3 text-xs" data-testid="parcel-picker">
-                  <p className="font-semibold text-amber-950">
+                <div className="notice notice-warn mt-3 space-y-2.5" data-testid="parcel-picker">
+                  <p className="font-semibold text-[var(--ink)]">
                     {detectedParcels.length > 0
                       ? "Step 2: Select which parcel from this survey sketch to extract:"
-                      : "No distinct parcel labels were detected. Enter a parcel number below or extract the main plot."}
+                      : "No distinct parcel labels detected. Enter a parcel number or extract the main plot."}
                     {aiStatus.cached ? " (cached)" : ""}
                   </p>
                   {detectedParcels.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {detectedParcels.map((p) => (
-                        <button key={p.label} type="button" onClick={() => void runExtract(p.label)}
-                          className="rounded-full border border-amber-400 bg-white px-3 py-1 font-semibold text-gray-900 hover:bg-amber-100">
+                        <button key={p.label} type="button" onClick={() => void runExtract(p.label)} className="chip">
                           {p.label}{p.note ? ` (${p.note})` : ""}
                         </button>
                       ))}
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <input className={INPUT + " max-w-48"} placeholder="Or type parcel no. (e.g. 124/A)"
-                      value={subjectParcel} onChange={(e) => setSubjectParcel(e.target.value)} />
-                    <button type="button" disabled={!subjectParcel.trim()} onClick={() => void runExtract(subjectParcel)}
-                      className="rounded bg-gray-900 px-2.5 py-1.5 font-semibold text-white hover:bg-gray-700 disabled:opacity-40">
+                    <input
+                      className="field-input flex-1 sm:max-w-[14rem]"
+                      placeholder="Parcel no. (e.g. 124/A)"
+                      value={subjectParcel}
+                      onChange={(e) => setSubjectParcel(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      disabled={!subjectParcel.trim()}
+                      onClick={() => void runExtract(subjectParcel)}
+                      className="button-primary min-h-10 px-3.5 text-sm"
+                    >
                       Extract parcel
                     </button>
-                    <button type="button" onClick={() => void runExtract()}
-                      className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-gray-700 hover:bg-gray-100">
-                      Extract main plot
+                    <button
+                      type="button"
+                      onClick={() => void runExtract()}
+                      className="button-secondary min-h-10 px-3.5 text-sm"
+                    >
+                      Main plot
                     </button>
                   </div>
                 </div>
               )}
+
               {aiStatus.status === "done" && (
-                <p className="mb-2 text-xs font-semibold text-green-800" data-testid="ai-done">
+                <p className="notice notice-ok mt-3" data-testid="ai-done">
                   AI draft loaded{subjectParcel ? ` for parcel ${subjectParcel}` : ""}
-                  {aiStatus.cached ? " (same image as before, no new AI request)" : ""}. Check every
-                  highlighted field below, correct anything wrong, then approve.
+                  {aiStatus.cached ? " (cached result)" : ""}. Check highlighted fields below before approving.
                   {detectedParcels.length > 1 && (
                     <>
                       {" "}
-                      <button type="button" onClick={() => setAiStatus({ status: "selecting", cached: false })}
-                        className="underline">
+                      <button
+                        type="button"
+                        onClick={() => setAiStatus({ status: "selecting", cached: false })}
+                        className="border-0 bg-transparent p-0 font-semibold underline"
+                      >
                         Pick another parcel
                       </button>
                     </>
                   )}
                 </p>
               )}
+
               {aiStatus.status === "error" && (
-                <p className="mb-2 text-xs text-red-700" role="alert" data-testid="ai-error">
-                  {aiStatus.message} You can still fill in the form by hand.
+                <p className="notice notice-danger mt-3" role="alert" data-testid="ai-error">
+                  {aiStatus.message} You can still enter the measurements manually below.
                 </p>
               )}
+
               {source && (
-                <div className="max-h-80 overflow-auto rounded border border-gray-200">
+                <div className="source-frame mt-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={source.url} alt={`Original document: ${source.name}`} className="w-full" />
                 </div>
               )}
-            </div>
+            </section>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4">
+            {/* Manual / Draft Form */}
+            <section className="workspace-card">
+              <h2 className="mb-4">2. Plot measurements &amp; details</h2>
+              <fieldset disabled={locked} className="min-w-0 space-y-6">
+                {locked && (
+                  <p className="notice notice-ok">
+                    This diagram is approved and locked. Click &quot;Edit again&quot; to make changes.
+                  </p>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Shape">
+                    <select
+                      className={INPUT}
+                      value={form.shape}
+                      onChange={(e) => setForm((f) => setShape(f, e.target.value as FormState["shape"]))}
+                    >
+                      <option value="four">Four sides</option>
+                      <option value="three">Triangle (three sides)</option>
+                    </select>
+                  </Field>
+                  <Field label="Length unit">
+                    <select
+                      className={INPUT}
+                      value={form.lengthUnit}
+                      onChange={(e) => setForm((f) => ({ ...f, lengthUnit: e.target.value as FormState["lengthUnit"] }))}
+                    >
+                      <option value="ft">Feet (ft)</option>
+                      <option value="m">Metres (m)</option>
+                    </select>
+                  </Field>
+                </div>
+
+                <div>
+                  <h3 className="form-section-heading">Boundary sides</h3>
+                  <p className="mb-3 text-xs leading-relaxed text-[var(--muted)]">
+                    Neighbour labels are optional and appear in the detailed sheet only (e.g. Plot 41 or Open land).
+                  </p>
+                  {adjusted && (
+                    <div className="notice notice-warn mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <span>Corners dragged. Side lengths below reflect the drawing.</span>
+                      <button
+                        type="button"
+                        onClick={() => setForm((f) => resetShape(f))}
+                        className="button-secondary min-h-8 px-3 text-xs"
+                      >
+                        Reset shape
+                      </button>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {lengthFields.map((f) => (
+                      <div key={f.key} className="rounded-xl border border-[var(--line)] bg-[var(--paper-tint)] p-3 space-y-2">
+                        <Field label={`${f.label} (${form.lengthUnit})`}>
+                          <input
+                            className={INPUT + " tabular-nums"}
+                            inputMode="decimal"
+                            placeholder="e.g. 60"
+                            disabled={adjusted}
+                            value={shownLength(f.key)}
+                            onChange={(e) => change(sideKey(f.key), () => ({ [f.key]: e.target.value }))}
+                          />
+                        </Field>
+                        <input
+                          className={INPUT}
+                          aria-label={`${f.label} neighbour`}
+                          placeholder="Neighbour (optional)"
+                          value={form.adjacent[f.key]}
+                          onChange={(e) => setAdj(f.key, e.target.value)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Stated area">
+                      <input
+                        className={INPUT + " tabular-nums"}
+                        inputMode="decimal"
+                        placeholder="e.g. 600"
+                        value={form.area}
+                        onChange={(e) => change("area", () => ({ area: e.target.value }))}
+                      />
+                    </Field>
+                    <Field label="Area unit">
+                      <select
+                        className={INPUT}
+                        value={form.areaUnit}
+                        onChange={(e) => change("area", () => ({ areaUnit: e.target.value as FormState["areaUnit"] }))}
+                      >
+                        <option value="sq_yd">Sq yd</option>
+                        <option value="gaj">Gaj</option>
+                        <option value="sq_ft">Sq ft</option>
+                        <option value="sq_m">Sq m</option>
+                        <option value="acre">Acre</option>
+                        <option value="guntha">Guntha</option>
+                        <option value="cent">Cent</option>
+                      </select>
+                    </Field>
+                  </div>
+
+                  {measured && (
+                    <div
+                      className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--paper-tint)] px-3 py-2 text-xs text-[var(--muted)]"
+                      data-testid="measured-area"
+                    >
+                      <span>
+                        {measured.quality === "exact" ? "Calculated from sides:" : "Estimated from shape:"}{" "}
+                        <b className="tabular-nums text-[var(--ink)]">{measured.text} {AREA_WORD[form.areaUnit]}</b>
+                      </span>
+                      {areaDiffers && (
+                        <button
+                          type="button"
+                          onClick={() => change("area", () => ({ area: measured.text }))}
+                          className="button-secondary min-h-7 px-2.5 text-xs"
+                        >
+                          Use this area
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="form-section-heading">Adjoining roads</h3>
+                  <div className="space-y-2">
+                    {DIRS.map((d) => {
+                      const disabled = three && d === "north";
+                      const active = form.roads[d].on && !disabled;
+                      return (
+                        <div
+                          key={d}
+                          className={
+                            "flex items-center justify-between gap-3 rounded-xl border px-3 py-2 transition-colors " +
+                            (active
+                              ? "border-[var(--forest)]/30 bg-[var(--forest-soft)]/50"
+                              : "border-[var(--line)] bg-[var(--paper-tint)]")
+                          }
+                        >
+                          <label className="flex flex-1 cursor-pointer items-center gap-2.5 text-sm font-medium capitalize">
+                            <input
+                              type="checkbox"
+                              disabled={disabled}
+                              checked={active}
+                              onChange={(e) => setRoad(d, { on: e.target.checked })}
+                            />
+                            {d} road
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              className="field-input field-compact tabular-nums"
+                              inputMode="decimal"
+                              placeholder="width"
+                              disabled={disabled || !form.roads[d].on}
+                              value={form.roads[d].width}
+                              onChange={(e) => setRoad(d, { width: e.target.value })}
+                            />
+                            <span className="w-6 text-xs font-semibold text-[var(--muted)]">{form.lengthUnit}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <section className="analysis-card" aria-label="Automatic plot analysis" data-testid="plot-analysis">
+                  <h2>Automatic plot analysis</h2>
+                  <div className="mt-2.5 grid gap-3 text-sm sm:grid-cols-3">
+                    <div>
+                      <p className="analysis-kicker">Area</p>
+                      {plotAnalysis.area ? (
+                        <p className="mt-1 font-semibold tabular-nums">
+                          {plotAnalysis.area.value} {AREA_WORD[plotAnalysis.area.unit]}{" "}
+                          <span className="block text-xs font-normal text-[var(--muted)]">
+                            {plotAnalysis.area.quality === "exact" ? "exact dimensions" : "estimate"}
+                          </span>
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-xs text-[var(--muted)]">Add valid sides to calculate.</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="analysis-kicker">Road frontage</p>
+                      {plotAnalysis.frontages.length > 0 ? (
+                        <ul className="mt-1 space-y-0.5 text-xs">
+                          {plotAnalysis.frontages.map((frontage) => (
+                            <li key={frontage.side} className="capitalize">
+                              <b>{frontage.side}:</b> {frontage.length} {frontage.unit}
+                              {frontage.roadWidth === null ? " · width unknown" : ` · ${frontage.roadWidth} ${frontage.roadUnit}`}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 text-xs text-[var(--muted)]">Mark road sides above.</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="analysis-kicker">Plot type</p>
+                      <p className="mt-1 font-semibold">{plotAnalysis.plotType}</p>
+                      <p className="mt-0.5 text-xs text-[var(--muted)]">From adjoining roads</p>
+                    </div>
+                  </div>
+                </section>
+
+                <div>
+                  <h3 className="form-section-heading">Identification &amp; orientation</h3>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label="Facing">
+                      <select
+                        className={INPUT}
+                        value={form.facing}
+                        onChange={(e) => change("facing", () => ({ facing: e.target.value as FormState["facing"] }))}
+                      >
+                        <option value="">Not specified</option>
+                        <option value="north">North</option>
+                        <option value="south">South</option>
+                        <option value="east">East</option>
+                        <option value="west">West</option>
+                      </select>
+                    </Field>
+                    <Field label="Zone">
+                      <select
+                        className={INPUT}
+                        value={form.zone}
+                        onChange={(e) => change("zone", () => ({ zone: e.target.value as FormState["zone"] }))}
+                      >
+                        {Object.entries(styleV2.zones).map(([key, z]) => (
+                          <option key={key} value={key}>{z.name}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Plot number">
+                      <input
+                        className={INPUT}
+                        placeholder="e.g. 42"
+                        value={form.plotNumber}
+                        onChange={(e) => change("plot_number", () => ({ plotNumber: e.target.value }))}
+                      />
+                    </Field>
+                    <Field label="Survey number">
+                      <input
+                        className={INPUT}
+                        placeholder="e.g. 186/A"
+                        value={form.surveyNumber}
+                        onChange={(e) => change("survey_number", () => ({ surveyNumber: e.target.value }))}
+                      />
+                    </Field>
+                  </div>
+                  <p className="mt-2 text-xs text-[var(--muted)]">
+                    Leave as ZONE UNVERIFIED unless the document or lister explicitly specifies the zone.
+                  </p>
+                </div>
+
+                <div>
+                  <Field label="North direction (degrees)">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <input
+                        type="range"
+                        min={0}
+                        max={359}
+                        className="min-w-[140px] flex-1"
+                        aria-label="North direction slider"
+                        value={Number(form.northDeg) || 0}
+                        onChange={(e) => setForm((f) => ({ ...f, northDeg: e.target.value }))}
+                      />
+                      <input
+                        className="field-input field-compact tabular-nums"
+                        inputMode="decimal"
+                        aria-label="North direction degrees"
+                        value={form.northDeg}
+                        onChange={(e) => setForm((f) => ({ ...f, northDeg: e.target.value }))}
+                      />
+                      <div className="flex gap-1">
+                        {["0", "90", "180", "270"].map((deg) => (
+                          <button
+                            key={deg}
+                            type="button"
+                            onClick={() => setForm((f) => ({ ...f, northDeg: deg }))}
+                            className={
+                              "min-h-8 rounded-md px-2 text-xs tabular-nums " +
+                              (form.northDeg === deg ? "bg-[var(--forest)] text-white border-[var(--forest)]" : "")
+                            }
+                          >
+                            {deg}°
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </Field>
+                  <p className="mt-1.5 text-xs text-[var(--muted)]">
+                    0° means north points straight up the page.
+                  </p>
+                </div>
+              </fieldset>
+            </section>
+          </div>
+
+          {/* ---------------- RIGHT COLUMN: DIAGRAM + APPROVAL + REVIEW ---------------- */}
+          <div className="min-w-0 space-y-5 md:col-span-6">
+            {/* Live Diagram Preview */}
+            <section className={`workspace-card ${mobileTab === "diagram" ? "block" : "hidden md:block"}`}>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="inline-flex overflow-hidden rounded-lg border border-gray-300">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="segment">
                     {(["thumbnail", "detailed"] as const).map((m) => (
-                      <button key={m} onClick={() => setMode(m)}
-                        className={"px-3 py-1.5 text-sm capitalize " +
-                          (mode === m ? "bg-gray-900 text-white" : "bg-white text-gray-700 hover:bg-gray-100")}>
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setMode(m)}
+                        aria-pressed={mode === m}
+                        className="segment-button capitalize"
+                      >
                         {m}
                       </button>
                     ))}
                   </div>
-                  <span data-testid="state-badge" className={"rounded-full px-2.5 py-1 text-xs font-semibold " + STATE_BADGE[state]}>
-                    {STATE_TEXT[state]}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {plot.terrain_data ? (
-                    <div className="inline-flex overflow-hidden rounded-lg border border-emerald-300" aria-label="Plot view mode">
-                      {(["2d", "3d"] as const).map((view) => <button key={view} type="button" onClick={() => setView3d(view === "3d")}
-                        className={"px-3 py-1.5 text-sm font-semibold " + ((view === "3d") === view3d ? "bg-emerald-800 text-white" : "bg-white text-emerald-900 hover:bg-emerald-50")}>
-                        {view.toUpperCase()}
-                      </button>)}
+                  {plot.terrain_data && (
+                    <div className="segment" aria-label="Plot view mode">
+                      {(["2d", "3d"] as const).map((view) => (
+                        <button
+                          key={view}
+                          type="button"
+                          aria-pressed={(view === "3d") === view3d}
+                          onClick={() => setView3d(view === "3d")}
+                          className="segment-button font-semibold"
+                        >
+                          {view.toUpperCase()}
+                        </button>
+                      ))}
                     </div>
-                  ) : (
-                    <span className="text-xs text-gray-500">2D view · add terrain data to enable 3D</span>
                   )}
-                  <div className="flex flex-wrap items-start gap-2">
-                  <button disabled={!locked} onClick={() => downloadSvg(svg, `${baseName}-${mode}.svg`)}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={!locked}
+                    onClick={() => downloadSvg(svg, `${baseName}-${mode}.svg`)}
                     title={locked ? "Download SVG" : "Approve the diagram first"}
-                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
-                    Download SVG
+                    className="button-secondary min-h-9 px-3 py-1.5 text-xs sm:text-sm"
+                  >
+                    SVG
                   </button>
-                  <button disabled={!locked} onClick={() => downloadPng(svg, w, h, `${baseName}-${mode}.png`)}
+                  <button
+                    type="button"
+                    disabled={!locked}
+                    onClick={() => downloadPng(svg, w, h, `${baseName}-${mode}.png`)}
                     title={locked ? "Download PNG" : "Approve the diagram first"}
-                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40">
-                    Download PNG
+                    className="button-secondary min-h-9 px-3 py-1.5 text-xs sm:text-sm"
+                  >
+                    PNG
                   </button>
-                  <DownloadDxfButton plot={plot} disabled={!locked} />
-                  </div>
+                  <DownloadDxfButton plot={plot} disabled={!locked} compact />
                 </div>
               </div>
-              <p className="mb-2 text-xs text-gray-500">
-                {mode === "thumbnail"
-                  ? "Thumbnail: the simple card used on listings. Key dimensions only."
-                  : "Detailed: the full diagram for the listing page. Every dimension, corner letters, neighbours and plot details."}
-                {!locked && " Drag the orange dots to reshape the plot."}
-              </p>
-              {view3d && plot.terrain_data
-                ? <TerrainViewer plot={plot} />
-                : <PlotPreview plot={plot} mode={mode} editable={!locked}
-                    onVertices={(v) => setForm((f) => withVertices(f, v))} />}
-              {plot.terrain_data?.source === "demo" && !locked && (
-                <button type="button" className="mt-2 text-xs text-gray-500 underline" onClick={() => { setDemoTerrainEnabled(false); setView3d(false); }}>Remove demo terrain and return to 2D</button>
-              )}
-            </div>
 
-            {/* approve bar */}
-            <div className={"rounded-xl border p-4 " + (locked ? "border-green-300 bg-green-50" : "border-gray-200 bg-white")}>
+              <p className="mb-3 text-xs text-[var(--muted)]">
+                {mode === "thumbnail"
+                  ? "Thumbnail: clean card for property listings."
+                  : "Detailed: full architectural sheet with corners, dimensions, and neighbours."}
+                {!locked && " Drag the amber corner handles to reshape."}
+              </p>
+
+              {view3d && plot.terrain_data ? (
+                <TerrainViewer plot={plot} />
+              ) : (
+                <PlotPreview
+                  plot={plot}
+                  mode={mode}
+                  editable={!locked}
+                  onVertices={(v) => setForm((f) => withVertices(f, v))}
+                />
+              )}
+
+              {!plot.terrain_data && (
+                <p className="mt-2.5 text-xs text-[var(--muted)]">
+                  2D view active · Use &quot;3D terrain demo&quot; above to inspect elevation preview.
+                </p>
+              )}
+              {plot.terrain_data?.source === "demo" && !locked && (
+                <button
+                  type="button"
+                  className="mt-2 border-0 bg-transparent p-0 text-xs text-[var(--muted)] underline"
+                  onClick={() => {
+                    setDemoTerrainEnabled(false);
+                    setView3d(false);
+                  }}
+                >
+                  Remove demo terrain and return to 2D
+                </button>
+              )}
+            </section>
+
+            {/* Approve & Save Card */}
+            <section
+              className={
+                "workspace-card " +
+                (locked ? "border-[#b7d6c2] bg-[#f2f8f4]" : "") +
+                ` ${mobileTab === "diagram" || mobileTab === "review" ? "block" : "hidden md:block"}`
+              }
+            >
               {locked ? (
-                <div className="space-y-2">
-                  <p className="text-sm font-bold text-green-800">
-                    {save.status === "error" ? "Approved here, but not saved" : "Approved and locked"}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-base font-bold text-[var(--forest)]">
+                      {save.status === "error" ? "Approved locally, save failed" : "Approved & locked"}
+                    </p>
+                    <span className="badge badge-ok">Exports unlocked</span>
+                  </div>
+                  <p className="text-xs text-[var(--muted)]">
+                    Approved {new Date(approvedAt!).toLocaleString()}.
                   </p>
-                  <p className="text-xs text-green-800">
-                    Approved {new Date(approvedAt!).toLocaleString()}. Downloads are now available.
-                  </p>
-                  {save.status === "saving" && <p className="text-xs text-gray-600" role="status" aria-live="polite">Saving to database...</p>}
+                  {save.status === "saving" && (
+                    <p className="text-sm text-[var(--muted)]" role="status" aria-live="polite">
+                      Saving to your library…
+                    </p>
+                  )}
                   {save.status === "saved" && (
-                    <p className="text-xs font-semibold text-green-800" data-testid="save-ok">
-                      Saved to database (id {save.id.slice(0, 8)}, version {save.version ?? 1}).
+                    <p className="text-sm font-semibold text-[var(--forest)]" data-testid="save-ok">
+                      Saved to library (ID {save.id.slice(0, 8)} · v{save.version ?? 1}).
                     </p>
                   )}
                   {save.status === "saved" && save.thumb && (
-                    <p className="text-xs text-green-800">
-                      <a href={save.thumb} target="_blank" rel="noreferrer" className="underline">Open stored thumbnail</a>
+                    <p className="text-xs">
+                      <a href={save.thumb} target="_blank" rel="noreferrer" className="text-link">
+                        Open stored thumbnail ↗
+                      </a>
                     </p>
                   )}
                   {save.status === "saved" && save.renderError && (
-                    <p className="text-xs text-red-700" role="alert">
-                      Data was saved, but its diagrams could not be generated. Use Re-render all plots on Saved plots and try again.
+                    <p className="notice notice-danger text-xs" role="alert">
+                      Saved, but diagram assets could not be generated. Use Refresh on Saved plots.
                     </p>
                   )}
                   {save.status === "error" && (
-                    <div className="space-y-1" role="alert" data-testid="save-error">
-                      <p className="text-xs text-red-700">
-                        The diagram is approved, but it was not saved to Saved plots. {save.message}{" "}
-                        <button onClick={() => void saveRecord(approvedAt!)} className="font-semibold underline">
-                          Try again
+                    <div className="notice notice-danger space-y-1 text-xs" role="alert" data-testid="save-error">
+                      <p>
+                        Approved, but could not save to library: {save.message}{" "}
+                        <button
+                          type="button"
+                          onClick={() => void saveRecord(approvedAt!)}
+                          className="border-0 bg-transparent p-0 font-bold underline"
+                        >
+                          Retry save
                         </button>
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        Check that the Supabase project is active and its URL is correct. Download the approved JSON before leaving this page.
                       </p>
                     </div>
                   )}
-                  <div className="flex flex-wrap gap-2">
-                    <button onClick={exportApproved}
-                      className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-700">
-                      Download approved data (JSON)
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onClick={exportApproved} className="button-primary min-h-10 px-4 text-sm">
+                      Download JSON record
                     </button>
-                    {/* plotId is kept on purpose: the next approval becomes a new version of the same plot */}
-                    <button onClick={() => { setApprovedAt(null); setSave({ status: "idle" }); }}
-                      className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm hover:bg-gray-100">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setApprovedAt(null);
+                        setSave({ status: "idle" });
+                      }}
+                      className="button-secondary min-h-10 px-4 text-sm"
+                    >
                       Edit again
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button onClick={approve} disabled={!canApprove}
-                      className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" onClick={approve} disabled={!canApprove} className="button-primary">
                       Approve diagram
                     </button>
-                    <span className="text-xs text-gray-500" aria-live="polite">
-                      {canApprove ? "Everything checks out. Approving locks the data and unlocks downloads." : "Fix these before approving:"}
+                    <span className="text-xs font-medium text-[var(--muted)]" aria-live="polite">
+                      {canApprove
+                        ? "Ready to lock and unlock SVG, PNG & DXF exports."
+                        : `${blockerCount} item${blockerCount > 1 ? "s" : ""} remaining before approval`}
                     </span>
                   </div>
                   {!canApprove && (
-                    <ul className="list-disc space-y-0.5 pl-5 text-xs text-gray-700" data-testid="blockers">
-                      {block.errors.map((e, i) => <li key={"e" + i}>{e.message}</li>)}
+                    <ul className="list-disc space-y-1 pl-5 text-xs text-[var(--ink-soft)]" data-testid="blockers">
+                      {block.errors.map((e, i) => (
+                        <li key={"e" + i}>{e.message}</li>
+                      ))}
                       {block.items.map((it) => (
                         <li key={it.key}>
-                          {it.label}: {it.level === "missing" ? "enter a value" : "confirm it or correct it"}
+                          <b>{it.label}:</b> {it.level === "missing" ? "enter a value" : "confirm or edit"}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </section>
+
+            {/* Review Checklist, Checks, and AI Diff */}
+            <div className={`space-y-5 ${mobileTab === "review" ? "block" : "hidden md:block"}`}>
+              <ReviewPanel
+                items={items}
+                locked={locked}
+                onConfirm={(key) => setForm((f) => confirmField(f, key))}
+              />
+
+              <div className="workspace-card">
+                <h2>Geometry &amp; sanity checks</h2>
+                {issues.length === 0 ? (
+                  <p className="mt-1 text-sm font-semibold text-[var(--forest)]">All geometry checks pass</p>
+                ) : (
+                  <ul className="mt-2 space-y-2">
+                    {issues.map((i, idx) => (
+                      <li key={idx} className={SEV_STYLE[i.severity]}>
+                        <span className="mr-2 text-xs font-bold uppercase">{i.severity}</span>
+                        {i.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {aiDraft && (
+                <div className="workspace-card">
+                  <h2>Changes from AI draft</h2>
+                  <p className="mb-3 text-xs text-[var(--muted)]">
+                    Corrections are logged alongside the approved record for quality tracking.
+                  </p>
+                  {corrections.length === 0 ? (
+                    <p className="text-sm text-[var(--muted)]" data-testid="no-corrections">
+                      No changes yet.
+                    </p>
+                  ) : (
+                    <ul className="space-y-1.5 text-sm" data-testid="corrections">
+                      {corrections.map((c) => (
+                        <li key={c.field} className="rounded-lg bg-[var(--paper-tint)] px-3 py-1.5">
+                          <span className="font-semibold">{c.label}:</span>{" "}
+                          <span className="text-[var(--danger)] line-through">{c.aiValue}</span>{" "}
+                          <span aria-hidden="true">→</span>{" "}
+                          <span className="font-semibold text-[var(--forest)]">{c.correctedValue}</span>
                         </li>
                       ))}
                     </ul>
@@ -742,49 +1060,7 @@ export default function CreatePage() {
                 </div>
               )}
             </div>
-
-            <ReviewPanel items={items} locked={locked}
-              onConfirm={(key) => setForm((f) => confirmField(f, key))} />
-
-            <div className="rounded-xl border border-gray-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-bold">Checks</h2>
-              {issues.length === 0 ? (
-                <p className="text-sm font-semibold text-green-700">No issues found</p>
-              ) : (
-                <ul className="space-y-2">
-                  {issues.map((i, idx) => (
-                    <li key={idx} className={"rounded border px-3 py-2 text-sm " + SEV_STYLE[i.severity]}>
-                      <span className="mr-2 text-xs font-bold uppercase">{i.severity}</span>
-                      {i.message}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {aiDraft && (
-              <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <h2 className="mb-1 text-sm font-bold">Changes from the AI draft</h2>
-                <p className="mb-2 text-xs text-gray-500">
-                  Every correction is recorded. Later these become training and evaluation data.
-                </p>
-                {corrections.length === 0 ? (
-                  <p className="text-sm text-gray-500" data-testid="no-corrections">No changes yet.</p>
-                ) : (
-                  <ul className="space-y-1 text-sm" data-testid="corrections">
-                    {corrections.map((c) => (
-                      <li key={c.field}>
-                        <span className="font-semibold">{c.label}:</span>{" "}
-                        <span className="text-red-700 line-through">{c.aiValue}</span>{" "}
-                        <span aria-hidden>&rarr;</span>{" "}
-                        <span className="font-semibold text-green-700">{c.correctedValue}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-          </section>
+          </div>
         </div>
       </div>
     </main>

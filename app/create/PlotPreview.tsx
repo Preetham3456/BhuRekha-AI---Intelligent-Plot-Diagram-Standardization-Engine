@@ -45,7 +45,7 @@ export default function PlotPreview({ plot, mode, editable, onVertices }: Props)
   const end = () => setDrag(null);
 
   return (
-    <div className="plotbox relative overflow-hidden rounded border border-gray-200" data-testid="plotbox">
+    <div className="plotbox" data-testid="plotbox">
       <style>{`.plotsvg svg{width:100%;height:auto;display:block}`}</style>
       <div className="plotsvg" dangerouslySetInnerHTML={{ __html: svg }} />
       {editable && layout.ok && (
