@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -66,25 +67,16 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link href="/" className="site-brand" aria-label="Bhurekha AI home" onClick={close}>
-          <span className="site-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 36 36" fill="none">
-              {/* Vortex blades */}
-              <path d="M18 18 C14 10, 6 10, 5 18 C4 26, 12 30, 18 26 C24 22, 26 14, 20 10 C18 8, 15 8, 13 10" stroke="#1ab8c8" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
-              <path d="M18 18 C26 14, 30 6, 24 3 C18 0, 10 6, 10 12 C10 18, 16 22, 22 20 C28 18, 32 12, 28 8" stroke="#1ab8c8" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
-              <path d="M18 18 C22 26, 30 28, 33 22 C36 16, 30 8, 24 10 C18 12, 14 18, 16 24 C18 30, 24 32, 28 30" stroke="#0d8fa0" strokeWidth="2.2" strokeLinecap="round" fill="none"/>
-              {/* 4 red dots at compass positions */}
-              <circle cx="18" cy="4" r="2" fill="#e63946"/>
-              <circle cx="32" cy="18" r="2" fill="#e63946"/>
-              <circle cx="18" cy="32" r="2" fill="#e63946"/>
-              <circle cx="4" cy="18" r="2" fill="#e63946"/>
-              {/* Red diamond center */}
-              <rect x="14.5" y="14.5" width="7" height="7" rx="0.5" fill="#e63946" transform="rotate(45 18 18)"/>
-            </svg>
-          </span>
-          <span className="site-brand-type">
-            <strong>Bhurekha AI</strong>
-            <small>FROM SKETCH TO STRUCTURE</small>
+        <Link href="/" className="site-brand" aria-label="Bhurekha AI — From Sketch to Structure home" onClick={close}>
+          <span className="site-brand-logo-wrap">
+            <Image
+              src="/logo.png"
+              alt="Bhurekha AI — From Sketch to Structure"
+              width={902}
+              height={566}
+              className="site-brand-logo"
+              priority
+            />
           </span>
         </Link>
 
