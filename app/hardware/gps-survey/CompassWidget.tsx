@@ -5,7 +5,7 @@ import { calculateCompassHeading, type DeviceOrientationReading } from "@/src/li
 
 type OrientationState = DeviceOrientationReading & { supported: boolean };
 type PermissionDeviceOrientationEvent = typeof DeviceOrientationEvent & {
-  requestPermission?: () => Promise<"granted" | "denied">;
+  requestPermission?: (absolute?: boolean) => Promise<"granted" | "denied">;
 };
 type CompassEvent = DeviceOrientationEvent & { webkitCompassHeading?: number };
 
@@ -21,11 +21,13 @@ export default function CompassWidget() {
   const [reading, setReading] = useState<OrientationState>({ alpha: null, beta: null, gamma: null, absolute: false, supported: false });
   const [active, setActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const listenerRef = useRef<((event: DeviceOrientationEvent) => void) | null>(null);
+  const [receivedReading, setReceivedReading] = useState(false);
+  const listenersRef = useRef<{ standard: ((event: DeviceOrientationEvent) => void) | null; absolute: ((event: DeviceOrientationEvent) => void) | null }>({ standard: null, absolute: null });
 
   const stopListening = () => {
-    if (listenerRef.current) window.removeEventListener("deviceorientation", listenerRef.current, true);
-    listenerRef.current = null;
+    if (listenersRef.current.standard) window.removeEventListener("deviceorientation", listenersRef.current.standard, true);
+    if (listenersRef.current.absolute) window.removeEventListener("deviceorientationabsolute", listenersRef.current.absolute, true);
+    listenersRef.current = { standard: null, absolute: null };
     setActive(false);
   };
 
@@ -38,7 +40,9 @@ export default function CompassWidget() {
     const OrientationEvent = DeviceOrientationEvent as PermissionDeviceOrientationEvent;
     if (OrientationEvent.requestPermission) {
       try {
-        if (await OrientationEvent.requestPermission() !== "granted") {
+        // Ask for magnetometer access as well as motion access so browsers can
+        // provide absolute (north-referenced) orientation readings.
+        if (await OrientationEvent.requestPermission(true) !== "granted") {
           setError("Compass access was not granted. Allow motion and orientation access in your browser settings.");
           return;
         }
@@ -48,24 +52,31 @@ export default function CompassWidget() {
       }
     }
 
-    const handler = (event: DeviceOrientationEvent) => {
+    setReceivedReading(false);
+    setReading({ alpha: null, beta: null, gamma: null, absolute: false, supported: true });
+    const updateReading = (event: DeviceOrientationEvent, isAbsoluteEvent = false) => {
       const compassEvent = event as CompassEvent;
       setReading({
         alpha: event.alpha,
         beta: event.beta,
         gamma: event.gamma,
-        absolute: event.absolute,
+        absolute: isAbsoluteEvent || event.absolute,
         webkitCompassHeading: compassEvent.webkitCompassHeading ?? null,
         supported: true,
       });
+      setReceivedReading(true);
     };
-    listenerRef.current = handler;
-    window.addEventListener("deviceorientation", handler, true);
+    const standardHandler = (event: DeviceOrientationEvent) => updateReading(event);
+    const absoluteHandler = (event: DeviceOrientationEvent) => updateReading(event, true);
+    listenersRef.current = { standard: standardHandler, absolute: absoluteHandler };
+    window.addEventListener("deviceorientation", standardHandler, true);
+    window.addEventListener("deviceorientationabsolute", absoluteHandler, true);
     setActive(true);
   };
 
   useEffect(() => () => {
-    if (listenerRef.current) window.removeEventListener("deviceorientation", listenerRef.current, true);
+    if (listenersRef.current.standard) window.removeEventListener("deviceorientation", listenersRef.current.standard, true);
+    if (listenersRef.current.absolute) window.removeEventListener("deviceorientationabsolute", listenersRef.current.absolute, true);
   }, []);
 
   const heading = calculateCompassHeading(reading);
@@ -99,7 +110,13 @@ export default function CompassWidget() {
           <p className="text-lg font-semibold text-[var(--ink-soft)]">{direction === "—" ? "Bearing unavailable" : direction}</p>
           <p className="text-sm text-[var(--muted)]">
             {heading === null
-              ? "Waiting for a calibrated compass heading. Keep the phone flat and allow motion access."
+              ? !active
+                ? "Start the compass and allow motion and compass access when prompted."
+                : !receivedReading
+                  ? "No sensor reading yet. Use the secure site on a phone, check browser motion permissions, and keep this page open."
+                  : !reading.absolute && reading.webkitCompassHeading == null
+                    ? "This browser is only reporting relative rotation, which cannot identify north. Allow compass or magnetometer access, or try a mobile browser that supports an absolute compass reading."
+                    : "Keep the phone flat and away from magnetic interference for a stable compass reading."
               : "Keep the phone flat and away from metal or magnetic cases for a steadier reading."}
           </p>
           {reading.beta !== null && reading.gamma !== null && (
