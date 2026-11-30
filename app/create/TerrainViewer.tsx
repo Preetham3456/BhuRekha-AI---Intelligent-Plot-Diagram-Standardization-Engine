@@ -169,23 +169,23 @@ export default function TerrainViewer({ plot }: { plot: PlotGeometry }) {
     else setCamera({ yaw: -0.72, pitch: 0.62, zoom: 1 });
   };
 
-  return <section className="overflow-hidden rounded-xl border border-emerald-200 bg-white" aria-label="Interactive 3D terrain view">
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 p-3">
+  return <section className="surface-card overflow-hidden" aria-label="Interactive 3D terrain view">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] p-4">
       <div>
-        <h3 className="text-sm font-bold">Interactive 3D terrain</h3>
-        <p className="text-xs text-gray-500">{terrain.title} · elevation shown with 1.35× vertical exaggeration</p>
+        <h2 className="section-title text-lg">Interactive 3D terrain</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">{terrain.title} · elevation shown with 1.35× vertical exaggeration</p>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {(["left", "right", "top", "reset"] as const).map((view) => <button key={view} type="button" onClick={() => preset(view)} className="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-semibold capitalize hover:bg-gray-50">{view === "reset" ? "Reset view" : `${view} view`}</button>)}
+      <div className="flex flex-wrap gap-2">
+        {(["left", "right", "top", "reset"] as const).map((view) => <button key={view} type="button" onClick={() => preset(view)} className="button-secondary min-h-9 px-3 text-sm capitalize">{view === "reset" ? "Reset view" : `${view} view`}</button>)}
       </div>
     </div>
     <canvas ref={canvasRef} className="block h-[360px] w-full cursor-grab touch-none active:cursor-grabbing sm:h-[440px]" aria-label="3D plot terrain. Drag to rotate; use the mouse wheel to zoom." onPointerDown={beginDrag} onPointerMove={drag} onPointerUp={stopDrag} onPointerCancel={stopDrag}
       onWheel={(event) => { event.preventDefault(); setCamera((current) => ({ ...current, zoom: Math.max(0.55, Math.min(2.8, current.zoom * (event.deltaY < 0 ? 1.08 : 0.92))) })); }}
       onKeyDown={(event) => { if (event.key === "ArrowLeft") setCamera((c) => ({ ...c, yaw: c.yaw - 0.15 })); if (event.key === "ArrowRight") setCamera((c) => ({ ...c, yaw: c.yaw + 0.15 })); if (event.key === "+" || event.key === "=") setCamera((c) => ({ ...c, zoom: Math.min(2.8, c.zoom * 1.1) })); if (event.key === "-") setCamera((c) => ({ ...c, zoom: Math.max(0.55, c.zoom * 0.9) })); }} tabIndex={0} />
-    <div className="flex flex-wrap justify-between gap-2 border-t border-gray-100 px-3 py-2 text-xs text-gray-500">
+    <div className="flex flex-wrap justify-between gap-2 border-t border-[var(--line)] px-4 py-3 text-sm text-[var(--muted)]">
       <span>Drag to orbit · scroll or trackpad to zoom · arrow keys also rotate</span>
       <span>Sample elevation: {Math.min(...terrain.elevations.flat()).toFixed(1)}–{Math.max(...terrain.elevations.flat()).toFixed(1)} {terrain.vertical_unit}</span>
     </div>
-    {terrain.source === "demo" && <p className="border-t border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-900">Synthetic demo terrain for visualization only. It is not a site survey or a representation of a real property.</p>}
+    {terrain.source === "demo" && <p className="notice notice-warn m-3 text-sm">Synthetic demo terrain for visualization only. It is not a site survey or a representation of a real property.</p>}
   </section>;
 }

@@ -8,6 +8,7 @@ import { createSupabaseBrowserClient } from "../../src/lib/supabase/browser";
 const LINKS = [
   { href: "/create", label: "Studio" },
   { href: "/plots", label: "Library" },
+  { href: "/hardware", label: "Survey Tools" },
   { href: "/about", label: "About Us" },
   { href: "/privacy", label: "Privacy" },
 ];

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import AuthForm from "../ui/AuthForm";
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: "Sign in to your private BhuRekha AI plot library.",
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;

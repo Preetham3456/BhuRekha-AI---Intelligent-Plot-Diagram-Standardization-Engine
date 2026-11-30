@@ -86,6 +86,38 @@ export default function CreatePage() {
   const [aiInfo, setAiInfo] = useState<AiInfo | null>(null);
   const [detectedParcels, setDetectedParcels] = useState<DetectedParcel[]>([]);
   const [subjectParcel, setSubjectParcel] = useState("");
+  const [gpsBanner, setGpsBanner] = useState(false);
+
+  // ---- GPS prefill: consume measured sides passed from the field survey ----
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("source") !== "gps") return;
+    const prefill = {
+      north: params.get("north") ?? "",
+      south: params.get("south") ?? "",
+      east: params.get("east") ?? "",
+      west: params.get("west") ?? "",
+      unit: params.get("unit") === "ft" ? "ft" as const : "m" as const,
+    };
+    for (const side of ["north", "south", "east", "west"] as const) {
+      if (!/^\d+(?:\.\d+)?$/.test(prefill[side])) prefill[side] = "";
+    }
+    if (![prefill.north, prefill.south, prefill.east, prefill.west].some(Boolean)) return;
+
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+    const frame = window.requestAnimationFrame(() => {
+      setForm((f) => ({
+        ...f,
+        north: prefill.north || f.north,
+        south: prefill.south || f.south,
+        east: prefill.east || f.east,
+        west: prefill.west || f.west,
+        lengthUnit: prefill.unit,
+      }));
+      setGpsBanner(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
 
@@ -291,6 +323,30 @@ export default function CreatePage() {
   return (
     <main className="page-surface workflow-page">
       <div className="page-container">
+        {/* GPS prefill banner — shown only when arriving from the boundary survey */}
+        {gpsBanner && (
+          <div className="notice notice-ok mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-[var(--forest)]" aria-hidden="true">GPS</span>
+              <span className="text-sm font-semibold">
+                GPS measurements loaded from your field survey. Review the side lengths below before approving.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link href="/hardware/gps-survey" className="text-sm font-semibold underline underline-offset-2">
+                Back to Survey
+              </Link>
+              <button
+                type="button"
+                onClick={() => setGpsBanner(false)}
+                className="border-0 bg-transparent p-0 text-sm font-semibold opacity-60 hover:opacity-100"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Studio Header */}
         <div className="workflow-heading">
           <div>

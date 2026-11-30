@@ -1,12 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getSignedInUser } from "../../src/lib/supabase/server";
 import RerenderButton from "./RerenderButton";
-import SignOutButton from "../ui/SignOutButton";
 import { PlotGeometry } from "../../src/lib/schema";
 import { analyzePlot } from "../../src/lib/plotAnalysis";
 import { AREA_WORD } from "../../src/lib/units";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Saved Plot Library",
+  description: "Browse approved plot diagrams and verified records saved to your account.",
+};
 
 const svgSrc = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
@@ -30,16 +34,19 @@ export default async function PlotsPage() {
             <Link href="/create" className="button-primary">
               Create new plot <span aria-hidden="true">→</span>
             </Link>
-            <SignOutButton />
           </div>
         </div>
 
         <div className="library-bar">
-          <p className="m-0 text-sm text-[var(--muted)]">
-            <b className="tabular-nums text-[var(--ink)]">{(data ?? []).length}</b> saved{" "}
-            {(data ?? []).length === 1 ? "plot" : "plots"}
-          </p>
-          <RerenderButton />
+          {error ? (
+            <p className="m-0 text-sm text-[var(--muted)]">Saved plot count unavailable.</p>
+          ) : (
+            <p className="m-0 text-sm text-[var(--muted)]">
+              <b className="tabular-nums text-[var(--ink)]">{(data ?? []).length}</b> saved{" "}
+              {(data ?? []).length === 1 ? "plot" : "plots"}
+            </p>
+          )}
+          {!error && <RerenderButton />}
         </div>
 
         {error && (

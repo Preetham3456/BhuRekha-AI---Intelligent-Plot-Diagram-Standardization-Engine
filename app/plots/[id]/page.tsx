@@ -1,6 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getSignedInUser } from "../../../src/lib/supabase/server";
-import SignOutButton from "../../ui/SignOutButton";
 import DownloadDxfButton from "../../ui/DownloadDxfButton";
 import TerrainViewer from "../../create/TerrainViewer";
 import { PlotGeometry } from "../../../src/lib/schema";
@@ -9,6 +9,10 @@ import { AREA_WORD } from "../../../src/lib/units";
 import { fmtLength } from "../../../src/lib/format";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Saved Plot",
+  description: "View a saved plot record, technical drawing, and version history.",
+};
 
 const svgSrc = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
@@ -44,7 +48,6 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
             <Link href="/plots" className="button-secondary">
               ← All saved plots
             </Link>
-            <SignOutButton />
           </div>
         </div>
 

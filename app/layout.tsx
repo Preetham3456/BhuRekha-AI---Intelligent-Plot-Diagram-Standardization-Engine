@@ -40,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${plusJakarta.variable} ${display.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">

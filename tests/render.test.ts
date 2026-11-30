@@ -36,7 +36,7 @@ describe("renderPlot", () => {
   });
 
   it("labels shapes built from side lengths as representative", () => {
-    expect(renderPlot(rect, { mode: "thumbnail" })).toContain("Representative sketch");
+    expect(renderPlot(rect, { mode: "thumbnail" })).toContain("Representative · not survey scale");
     expect(renderPlot(rect, { mode: "detailed" })).toContain("not survey scale");
   });
 
@@ -50,9 +50,14 @@ describe("renderPlot", () => {
     expect(svg.match(/20 FT ROAD/g)?.length).toBe(2);
   });
 
-  it("never invents a missing dimension or area", () => {
+  it("labels a derived area as an estimate when the source area is missing", () => {
     const bad = { ...rect, area: { value: null, unit: "sq_yd" as const, confidence: null } };
-    expect(renderPlot(bad, { mode: "thumbnail" })).toContain("AREA NOT VERIFIED");
+    const thumbnail = renderPlot(bad, { mode: "thumbnail" });
+    const detailed = renderPlot(bad, { mode: "detailed" });
+    expect(thumbnail).toContain("EST. 600 SQ YD");
+    expect(thumbnail).not.toContain(">600 SQ YD</text>");
+    expect(detailed).toContain("ESTIMATED AREA");
+    expect(detailed).toContain("EST. 600 SQ YD");
   });
 
   it("returns a clear error image when the shape cannot be drawn", () => {
@@ -83,8 +88,8 @@ describe("thumbnail vs detailed", () => {
   });
 
   it("only detailed has the plot details panel", () => {
-    expect(thumb).not.toContain("PLOT DETAILS");
-    expect(detail).toContain("PLOT DETAILS");
+    expect(thumb).not.toContain("DATA STATUS");
+    expect(detail).toContain("DATA STATUS");
   });
 
   it("detailed panel shows number, survey, converted areas, perimeter and frontage", () => {

@@ -50,6 +50,10 @@ Keep `.env.local` private. The app uses Supabase Auth cookie sessions and row-le
 
 Until the migration and legacy-row assignment are applied, new account-backed database operations will not work. Keep the production deployment protected until the Supabase steps are complete and account isolation is verified. Do not add the service-role key back to the application; it bypasses row-level security.
 
+### Hardware telemetry setup
+
+Run `supabase/migrations/202611300001_hardware_telemetry.sql` in Supabase SQL Editor before using the hardware simulators. It creates session-scoped telemetry storage and narrowly scoped database functions; the table itself stays inaccessible through the public API. No service-role key is needed by the app. Each simulator session uses a random browser ID as a bearer token, so only share that ID with devices and scripts that should write to that session. The database keeps at most 80 recent readings per session and stream and removes older readings when new data arrives.
+
 ## Main routes
 
 - `/` - project landing page.

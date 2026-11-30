@@ -8,7 +8,7 @@ const moved = (f: typeof DEFAULT_FORM) =>
 
 describe("measuredArea", () => {
   it("matches the typed area for a rectangle", () => {
-    expect(measuredArea(DEFAULT_FORM)).toEqual({ value: 600, text: "600" }); // 60 x 90 ft = 600 sq yd
+    expect(measuredArea(DEFAULT_FORM)).toEqual({ value: 600, text: "600", quality: "estimate" }); // 60 x 90 ft = 600 sq yd
   });
 
   it("follows the chosen unit", () => {

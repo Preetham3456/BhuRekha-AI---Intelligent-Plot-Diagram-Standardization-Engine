@@ -20,7 +20,7 @@ export default function AppError({
       <section className="error-card">
         <p className="error-kicker">Something went wrong</p>
         <h1 className="page-heading">This page could not be loaded.</h1>
-        <p className="page-intro">Your saved plot data has not been changed. Try again, or return to the start page.</p>
+        <p className="page-intro">An unexpected error interrupted this page. Try again, or return to the start page.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <button onClick={() => reset()} className="button-primary">
             Try again

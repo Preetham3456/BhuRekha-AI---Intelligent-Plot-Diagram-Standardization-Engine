@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import AuthForm from "../ui/AuthForm";
+
+export const metadata: Metadata = {
+  title: "Create Account",
+  description: "Create a private BhuRekha AI account to save approved plot diagrams.",
+};
 
 export default function SignupPage() {
   return (

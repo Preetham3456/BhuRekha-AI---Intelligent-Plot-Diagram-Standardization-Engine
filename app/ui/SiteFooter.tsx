@@ -24,7 +24,7 @@ export default function SiteFooter() {
           <ul>
             <li><Link href="/create">Plot Studio</Link></li>
             <li><Link href="/plots">Saved Library</Link></li>
-            <li><Link href="/ai-test">AI Extraction Lab</Link></li>
+            <li><Link href="/hardware">Survey &amp; Field Tools</Link></li>
           </ul>
         </div>
         <div>

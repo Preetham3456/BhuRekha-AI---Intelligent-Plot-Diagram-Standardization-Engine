@@ -21,7 +21,15 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
   const isApi = path.startsWith("/api/");
-  const isPublic = path === "/" || path === "/privacy" || path === "/about" || path === "/login" || path === "/signup" || path === "/auth/callback";
+  const isPublic =
+    path === "/" ||
+    path === "/privacy" ||
+    path === "/about" ||
+    path === "/login" ||
+    path === "/signup" ||
+    path === "/auth/callback" ||
+    path.startsWith("/hardware") ||
+    path.startsWith("/api/hardware/");
 
   if (!user && !isPublic) {
     if (isApi) return NextResponse.json({ ok: false, message: "Sign in to continue." }, { status: 401 });
