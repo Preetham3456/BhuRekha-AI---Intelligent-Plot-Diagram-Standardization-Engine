@@ -7,6 +7,7 @@ import { PlotGeometry } from "../../../src/lib/schema";
 import { analyzePlot } from "../../../src/lib/plotAnalysis";
 import { AREA_WORD } from "../../../src/lib/units";
 import { fmtLength } from "../../../src/lib/format";
+import SavedSitePhotos from "../SavedSitePhotos";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -152,6 +153,8 @@ export default async function PlotPage({ params }: { params: Promise<{ id: strin
                 </div>
               </div>
             )}
+
+            <SavedSitePhotos plotId={id} />
 
             <div className="surface-card p-5 sm:p-6">
               <h2 className="section-title mb-3">Version history</h2>

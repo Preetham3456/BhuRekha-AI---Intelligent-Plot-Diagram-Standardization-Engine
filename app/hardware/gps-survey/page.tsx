@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import GpsTracker, { type WaypointReading } from "./GpsTracker";
 import CompassWidget from "./CompassWidget";
 import CameraCapture from "./CameraCapture";
 import { PHOTO_CORNER_LABELS } from "@/src/lib/compass";
+import { saveSurveyHandoff } from "@/src/lib/surveyHandoff";
 
-type CapturedPhoto = { dataUrl: string; name: string; sizeKb: number; timestamp: number; corner?: string };
+type CapturedPhoto = { id: string; dataUrl: string; name: string; sizeKb: number; timestamp: number; corner?: string };
 
 type SideResult = {
   north: number;
@@ -46,12 +48,16 @@ type CalcState =
   | { status: "error"; message: string };
 
 export default function GpsSurveyPage() {
+  const router = useRouter();
   const [waypoints, setWaypoints] = useState<WaypointReading[]>([]);
   const [unit, setUnit] = useState<"m" | "ft">("m");
   const [calc, setCalc] = useState<CalcState>({ status: "idle" });
   const [activeTab, setActiveTab] = useState<"gps" | "compass" | "camera">("gps");
   const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
   const [photoCornerLabel, setPhotoCornerLabel] = useState<string>(PHOTO_CORNER_LABELS[0]);
+  const [northDirectionDeg, setNorthDirectionDeg] = useState<number | null>(null);
+  const [openingStudio, setOpeningStudio] = useState(false);
+  const [handoffError, setHandoffError] = useState<string | null>(null);
 
   const addWaypoint = (wp: WaypointReading) => {
     setWaypoints((prev) => {
@@ -108,6 +114,28 @@ export default function GpsSurveyPage() {
       setCalc({ status: "done", result: data });
     } catch (e) {
       setCalc({ status: "error", message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const openStudio = async (queryString: string) => {
+    setOpeningStudio(true);
+    setHandoffError(null);
+    try {
+      const params = new URLSearchParams(queryString);
+      if (northDirectionDeg !== null) params.set("northDirection", String(northDirectionDeg));
+      if (photos.length > 0) {
+        const handoffId = await saveSurveyHandoff(photos.map((photo) => ({
+          id: photo.id,
+          dataUrl: photo.dataUrl,
+          name: photo.name,
+          label: photo.corner ?? "Site photo",
+        })));
+        params.set("surveyHandoff", handoffId);
+      }
+      router.push(`/create?${params.toString()}`);
+    } catch (error) {
+      setOpeningStudio(false);
+      setHandoffError(error instanceof Error ? error.message : "Could not prepare survey details for Plot Studio.");
     }
   };
 
@@ -233,11 +261,16 @@ export default function GpsSurveyPage() {
           {activeTab === "compass" && (
             <section className="workspace-card">
               <h2 className="mb-4">2. Compass & boundary bearing</h2>
-              <CompassWidget />
+              <CompassWidget onCaptureNorthDirection={setNorthDirectionDeg} />
               <p className="mt-3 text-sm text-[var(--muted)]">
-                Point your phone along each boundary side to read its compass bearing.
-                Use this to verify or fill the <strong>North direction</strong> field in the studio.
+                Align your phone&apos;s top edge with the top edge you want in the Plot Studio diagram, then choose
+                <strong> Use this alignment in Plot Studio</strong>. The north arrow angle will be calculated and sent with your measurements.
               </p>
+              {northDirectionDeg !== null && (
+                <p className="mt-2 text-sm font-semibold text-[var(--forest)]" role="status">
+                  North direction captured: {northDirectionDeg}° · will be sent to Plot Studio.
+                </p>
+              )}
             </section>
           )}
 
@@ -336,12 +369,10 @@ export default function GpsSurveyPage() {
                 <p className="text-sm text-[var(--muted)] mb-3">
                   Open the diagram studio — GPS measurements will be pre-filled automatically.
                 </p>
-                <Link
-                  href={`/create?${calc.result.queryString}`}
-                  className="button-primary inline-flex"
-                >
-                  Open in Plot Studio →
-                </Link>
+                {handoffError && <p className="notice notice-danger text-sm" role="alert">{handoffError}</p>}
+                <button type="button" onClick={() => void openStudio(calc.result.queryString)} disabled={openingStudio} className="button-primary inline-flex">
+                  {openingStudio ? "Preparing survey…" : `Open in Plot Studio${photos.length ? ` with ${photos.length} photo${photos.length === 1 ? "" : "s"}` : ""} →`}
+                </button>
               </div>
             </div>
           )}
@@ -350,7 +381,7 @@ export default function GpsSurveyPage() {
         {/* Privacy note */}
         <p className="mt-6 text-xs text-[var(--muted)] text-center">
           GPS coordinates are used only to calculate side lengths and are never stored on our servers.
-          Photos stay in your browser session only.
+          Labeled photos stay on this device until you send them to Plot Studio and save the plot.
         </p>
 
       </div>

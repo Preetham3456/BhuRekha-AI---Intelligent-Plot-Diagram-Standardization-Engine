@@ -21,6 +21,7 @@ import TerrainViewer from "./TerrainViewer";
 import terrainFixture from "../../fixtures/demo-terrain.json";
 import { TerrainData } from "../../src/lib/schema";
 import { analyzePlot } from "../../src/lib/plotAnalysis";
+import { deleteSurveyHandoff, photoUploadBlob, readSurveyHandoff, type SurveyHandoffPhoto } from "../../src/lib/surveyHandoff";
 
 type Dir = (typeof DIRS)[number];
 type MobileTab = "input" | "diagram" | "review";
@@ -28,7 +29,7 @@ type MobileTab = "input" | "diagram" | "review";
 type SaveState =
   | { status: "idle" }
   | { status: "saving" }
-  | { status: "saved"; id: string; version?: number; thumb?: string; renderError?: string | null }
+  | { status: "saved"; id: string; version?: number; thumb?: string; renderError?: string | null; photoError?: string | null; photosSaved?: number }
   | { status: "error"; message: string };
 
 type AiStatus =
@@ -87,6 +88,10 @@ export default function CreatePage() {
   const [detectedParcels, setDetectedParcels] = useState<DetectedParcel[]>([]);
   const [subjectParcel, setSubjectParcel] = useState("");
   const [gpsBanner, setGpsBanner] = useState(false);
+  const [surveyPhotos, setSurveyPhotos] = useState<SurveyHandoffPhoto[]>([]);
+  const [surveyHandoffId, setSurveyHandoffId] = useState<string | null>(null);
+  const [surveyHandoffError, setSurveyHandoffError] = useState<string | null>(null);
+  const [gpsNorthDirectionLoaded, setGpsNorthDirectionLoaded] = useState<string | null>(null);
 
   // ---- GPS prefill: consume measured sides passed from the field survey ----
   useEffect(() => {
@@ -102,22 +107,50 @@ export default function CreatePage() {
     for (const side of ["north", "south", "east", "west"] as const) {
       if (!/^\d+(?:\.\d+)?$/.test(prefill[side])) prefill[side] = "";
     }
-    if (![prefill.north, prefill.south, prefill.east, prefill.west].some(Boolean)) return;
+    const hasSides = [prefill.north, prefill.south, prefill.east, prefill.west].some(Boolean);
+    const rawNorthDirection = params.get("northDirection");
+    const northDirection = rawNorthDirection !== null && /^\d+(?:\.\d+)?$/.test(rawNorthDirection) && Number(rawNorthDirection) >= 0 && Number(rawNorthDirection) < 360
+      ? String(Math.round(Number(rawNorthDirection) * 10) / 10)
+      : null;
+    const rawHandoffId = params.get("surveyHandoff");
+    const handoffId = rawHandoffId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawHandoffId)
+      ? rawHandoffId
+      : null;
+    if (!hasSides && northDirection === null && handoffId === null) return;
 
     window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
     const frame = window.requestAnimationFrame(() => {
-      setForm((f) => ({
-        ...f,
-        north: prefill.north || f.north,
-        south: prefill.south || f.south,
-        east: prefill.east || f.east,
-        west: prefill.west || f.west,
-        lengthUnit: prefill.unit,
-      }));
+      if (hasSides || northDirection !== null) {
+        setForm((f) => ({
+          ...f,
+          north: prefill.north || f.north,
+          south: prefill.south || f.south,
+          east: prefill.east || f.east,
+          west: prefill.west || f.west,
+          northDeg: northDirection ?? f.northDeg,
+          lengthUnit: prefill.unit,
+        }));
+      }
+      if (northDirection !== null) setGpsNorthDirectionLoaded(northDirection);
+      if (handoffId) setSurveyHandoffId(handoffId);
       setGpsBanner(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    if (!surveyHandoffId) return;
+    let cancelled = false;
+    void readSurveyHandoff(surveyHandoffId).then((photos) => {
+      if (cancelled) return;
+      setSurveyPhotos(photos);
+      if (photos.length === 0) setSurveyHandoffError("No survey photos were found on this device. Return to the survey page and send them again.");
+    }).catch((error) => {
+      if (cancelled) return;
+      setSurveyHandoffError(error instanceof Error ? error.message : "Could not load the survey photos from this device.");
+    });
+    return () => { cancelled = true; };
+  }, [surveyHandoffId]);
 
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
 
@@ -242,7 +275,8 @@ export default function CreatePage() {
   const issues = useMemo(() => validatePlot(plot), [plot]);
   const block = blockers(items, issues);
   const blockerCount = block.items.length + block.errors.length;
-  const canApprove = !locked && blockerCount === 0;
+  const surveyHandoffPending = Boolean(surveyHandoffId && surveyPhotos.length === 0 && !surveyHandoffError);
+  const canApprove = !locked && blockerCount === 0 && !surveyHandoffPending;
   const corrections = useMemo(() => (aiDraft ? diffForms(aiDraft, form) : []), [aiDraft, form]);
   const svg = useMemo(() => renderPlot(plot, { mode }), [plot, mode]);
   const measured = useMemo(() => measuredArea(form), [form]);
@@ -275,6 +309,48 @@ export default function CreatePage() {
     return b && b.length !== null ? String(b.length) : "";
   };
 
+  const uploadSurveyPhotos = async (id: string) => {
+    if (!surveyPhotos.length) return { error: surveyHandoffError, uploaded: 0 };
+    for (let index = 0; index < surveyPhotos.length; index += 1) {
+      const photo = surveyPhotos[index];
+      try {
+        const blob = await photoUploadBlob(photo.dataUrl);
+        const body = new FormData();
+        body.set("photo", blob, `${photo.id}.jpg`);
+        body.set("photoId", photo.id);
+        body.set("label", photo.label);
+        const response = await fetch(`/api/plots/${id}/photos`, { method: "POST", body });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message ?? "Photo upload failed.");
+      } catch (error) {
+        return {
+          error: `Photo ${index + 1} of ${surveyPhotos.length} could not be saved: ${error instanceof Error ? error.message : "Upload failed."}`,
+          uploaded: index,
+        };
+      }
+    }
+    return { error: null, uploaded: surveyPhotos.length };
+  };
+
+  const finishSurveyPhotoUpload = async () => {
+    if (surveyHandoffId) {
+      try { await deleteSurveyHandoff(surveyHandoffId); } catch { /* Photos are already safely stored with the plot. */ }
+    }
+    setSurveyPhotos([]);
+    setSurveyHandoffId(null);
+    setSurveyHandoffError(null);
+  };
+
+  const retrySurveyPhotoUpload = async (id: string) => {
+    const result = await uploadSurveyPhotos(id);
+    if (result.error) {
+      setSave((current) => current.status === "saved" ? { ...current, photoError: result.error } : current);
+      return;
+    }
+    if (result.uploaded > 0) await finishSurveyPhotoUpload();
+    setSave((current) => current.status === "saved" ? { ...current, photoError: null, photosSaved: result.uploaded } : current);
+  };
+
   const saveRecord = async (at: string) => {
     setSave({ status: "saving" });
     try {
@@ -297,12 +373,18 @@ export default function CreatePage() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.message ?? "Save failed");
       setPlotId(data.id);
+      const photoResult = surveyPhotos.length > 0 || surveyHandoffError
+        ? await uploadSurveyPhotos(data.id)
+        : { error: null, uploaded: 0 };
+      if (!photoResult.error && photoResult.uploaded > 0) await finishSurveyPhotoUpload();
       setSave({
         status: "saved",
         id: data.id,
         version: data.version,
         thumb: data.render?.thumbnailPng,
         renderError: data.renderError,
+        photoError: photoResult.error,
+        photosSaved: photoResult.uploaded,
       });
     } catch (e) {
       setSave({ status: "error", message: e instanceof Error ? e.message : String(e) });
@@ -329,7 +411,7 @@ export default function CreatePage() {
             <div className="flex items-center gap-2">
               <span className="font-semibold text-[var(--forest)]" aria-hidden="true">GPS</span>
               <span className="text-sm font-semibold">
-                GPS measurements loaded from your field survey. Review the side lengths below before approving.
+                Survey measurements{gpsNorthDirectionLoaded !== null ? ` and north direction (${gpsNorthDirectionLoaded}°)` : ""} loaded. Review the values below before approving.
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -345,6 +427,18 @@ export default function CreatePage() {
               </button>
             </div>
           </div>
+        )}
+        {surveyHandoffPending && (
+          <p className="notice mb-5 text-sm" role="status">Loading your labeled survey photos from this device…</p>
+        )}
+        {surveyPhotos.length > 0 && (
+          <div className="notice notice-ok mb-5 flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 text-sm font-semibold">{surveyPhotos.length} labeled survey photo{surveyPhotos.length === 1 ? "" : "s"} ready to save with this plot.</p>
+            <p className="m-0 text-xs">Photos upload to your private plot library when you approve and save.</p>
+          </div>
+        )}
+        {surveyHandoffError && (
+          <p className="notice notice-warn mb-5 text-sm" role="alert">{surveyHandoffError}</p>
         )}
 
         {/* Studio Header */}
@@ -1009,6 +1103,17 @@ export default function CreatePage() {
                       Saved, but diagram assets could not be generated. Use Refresh on Saved plots.
                     </p>
                   )}
+                  {save.status === "saved" && save.photoError && (
+                    <div className="notice notice-warn space-y-1 text-sm" role="alert">
+                      <p>{save.photoError}</p>
+                      <button type="button" onClick={() => void retrySurveyPhotoUpload(save.id)} className="font-bold underline">
+                        Retry photo upload
+                      </button>
+                    </div>
+                  )}
+                  {save.status === "saved" && (save.photosSaved ?? 0) > 0 && !save.photoError && (
+                    <p className="text-sm font-semibold text-[var(--forest)]">{save.photosSaved} site photo{save.photosSaved === 1 ? "" : "s"} saved with this plot.</p>
+                  )}
                   {save.status === "error" && (
                     <div className="notice notice-danger space-y-1 text-sm" role="alert" data-testid="save-error">
                       <p>
@@ -1048,7 +1153,9 @@ export default function CreatePage() {
                     <span className="text-sm font-medium text-[var(--muted)]" aria-live="polite">
                       {canApprove
                         ? "Ready to lock and unlock SVG, PNG & DXF exports."
-                        : `${blockerCount} item${blockerCount > 1 ? "s" : ""} remaining before approval`}
+                        : surveyHandoffPending
+                          ? "Loading survey photos before approval…"
+                          : `${blockerCount} item${blockerCount > 1 ? "s" : ""} remaining before approval`}
                     </span>
                   </div>
                   {!canApprove && (

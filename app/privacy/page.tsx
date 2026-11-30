@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="font-display text-xl font-semibold text-[var(--ink)]">Survey and simulator readings</h2>
             <p>
-              The GPS Boundary Survey uses your browser’s location permission while you operate it. When you calculate a boundary, its coordinates are sent to our server to calculate distances but are not saved to the database. They are carried into Plot Studio only if you choose to open them there. Photos captured in the survey tool stay in your browser session. The hardware simulators store telemetry in Supabase under a browser or device session. Each feed keeps up to 80 recent readings; its Clear button removes readings for that session, and records older than 30 days are removed when new readings arrive.
+              The GPS Boundary Survey uses your browser’s location and compass permissions while you operate it. Coordinates are sent to our server to calculate distances but are not saved to the database. If you choose to open the survey in Plot Studio, its measurements and captured north direction are prefilled. Site photos remain on your device until you approve and save the plot; they are then stored privately with that plot in your account. The hardware simulators store telemetry in Supabase under a browser or device session. Each feed keeps up to 80 recent readings; its Clear button removes readings for that session, and records older than 30 days are removed when new readings arrive.
             </p>
           </section>
 

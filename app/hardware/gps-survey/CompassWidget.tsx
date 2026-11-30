@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { calculateCompassHeading, type DeviceOrientationReading } from "@/src/lib/compass";
+import { calculateCompassHeading, northDirectionFromPhoneHeading, type DeviceOrientationReading } from "@/src/lib/compass";
 
 type OrientationState = DeviceOrientationReading & { supported: boolean };
 type PermissionDeviceOrientationEvent = typeof DeviceOrientationEvent & {
   requestPermission?: (absolute?: boolean) => Promise<"granted" | "denied">;
 };
 type CompassEvent = DeviceOrientationEvent & { webkitCompassHeading?: number };
+type Props = { onCaptureNorthDirection: (degrees: number) => void };
 
 function formatDeg(value: number | null) {
   return value === null ? "—" : `${Math.round(value)}°`;
@@ -17,7 +18,7 @@ function compassRose(degrees: number | null) {
   return degrees === null ? "—" : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(degrees / 45) % 8];
 }
 
-export default function CompassWidget() {
+export default function CompassWidget({ onCaptureNorthDirection }: Props) {
   const [reading, setReading] = useState<OrientationState>({ alpha: null, beta: null, gamma: null, absolute: false, supported: false });
   const [active, setActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,6 +122,15 @@ export default function CompassWidget() {
           </p>
           {reading.beta !== null && reading.gamma !== null && (
             <p className="text-xs text-[var(--muted)]">Tilt: {Math.round(reading.beta)}° · Side tilt: {Math.round(reading.gamma)}°</p>
+          )}
+          {heading !== null && (
+            <button
+              type="button"
+              onClick={() => onCaptureNorthDirection(northDirectionFromPhoneHeading(heading))}
+              className="button-secondary mt-1 min-h-9 px-4 text-sm"
+            >
+              Use this alignment in Plot Studio
+            </button>
           )}
         </div>
       </div>

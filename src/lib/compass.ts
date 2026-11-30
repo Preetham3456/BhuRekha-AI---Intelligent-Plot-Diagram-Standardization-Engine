@@ -10,6 +10,12 @@ function normalizeDegrees(degrees: number): number {
   return ((degrees % 360) + 360) % 360;
 }
 
+/** Converts the heading of the phone's top edge into north's angle from page-up. */
+export function northDirectionFromPhoneHeading(phoneHeading: number): number {
+  const rounded = Math.round(normalizeDegrees(360 - phoneHeading) * 10) / 10;
+  return rounded >= 360 ? 0 : rounded;
+}
+
 /** Returns the compass bearing of the phone's top edge, or null without absolute sensor data. */
 export function calculateCompassHeading(reading: DeviceOrientationReading): number | null {
   const webkitHeading = reading.webkitCompassHeading;

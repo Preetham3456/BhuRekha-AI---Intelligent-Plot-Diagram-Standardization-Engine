@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { nextPhotoCornerLabel, PHOTO_CORNER_LABELS } from "@/src/lib/compass";
 
 type CapturedPhoto = {
+  id: string;
   dataUrl: string;
   name: string;
   sizeKb: number;
@@ -37,6 +38,7 @@ export default function CameraCapture({ photos, setPhotos, currentCornerLabel, s
         ...prev,
         {
           dataUrl: reader.result as string,
+          id: crypto.randomUUID(),
           name: file.name,
           sizeKb: Math.round(file.size / 1024),
           timestamp: Date.now(),
@@ -61,7 +63,7 @@ export default function CameraCapture({ photos, setPhotos, currentCornerLabel, s
         <div>
           <p className="font-semibold text-[var(--ink)]">Site Photos</p>
           <p className="text-xs text-[var(--muted)]">
-            Capture a boundary marker or survey pin photo and tag it to the next corner
+            Capture a boundary marker or survey pin photo and choose its corner label
           </p>
         </div>
         <button
@@ -132,7 +134,7 @@ export default function CameraCapture({ photos, setPhotos, currentCornerLabel, s
       {photos.length > 0 && (
         <p className="text-xs text-[var(--muted)]">
           {photos.length} photo{photos.length > 1 ? "s" : ""} captured.
-          These are stored locally in your browser session only — not uploaded to any server.
+          Photos stay on this device until you send them to Plot Studio and save the approved plot to your account.
         </p>
       )}
     </div>
