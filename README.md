@@ -2,6 +2,8 @@
 
 BhuRekha AI turns plot measurements into consistent listing diagrams. AI can help read a sketch, a person reviews and approves the extracted values, and the app's geometry and SVG renderer draw the final diagram from that approved data.
 
+Live app: [bhurekha-ai.vercel.app](https://bhurekha-ai.vercel.app)
+
 ## What the app includes
 
 - Manual entry and editable plot diagrams for triangles and four-sided plots.
@@ -18,12 +20,6 @@ BhuRekha AI turns plot measurements into consistent listing diagrams. AI can hel
 - **Sensor & Telemetry Testing** for Wokwi ESP32, ArduPilot MAVLink, and NMEA 0183 streams. Recent readings are stored by simulator session in Supabase.
 
 Uploads accepted by the app are JPG, PNG, and WebP images up to 8 MB. PDF uploads are not supported in the current UI.
-
-## Current project status
-
-The hardware and survey tools, privacy page, and tab icon are included in GitHub `main` and deployed to [bhurekha-ai.vercel.app](https://bhurekha-ai.vercel.app). Vercel reported the production deployment as `READY`. The hardware telemetry migration is applied to the linked Supabase project; MAVLink, Wokwi, and NMEA write/read/clear flows passed live checks.
-
-The latest local checks passed: lint, TypeScript, production build, and 147 tests. Main page routes, tab icons, and the production telemetry read endpoints also passed HTTP checks; protected routes redirected to sign-in as expected. Full visual and click-through browser testing of every page is still incomplete, so this project is not certified bug-free.
 
 ## Run locally on Windows
 
