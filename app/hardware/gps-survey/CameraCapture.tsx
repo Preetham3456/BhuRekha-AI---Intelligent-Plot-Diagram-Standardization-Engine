@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { nextPhotoCornerLabel, PHOTO_CORNER_LABELS } from "@/src/lib/compass";
 
 type CapturedPhoto = {
   dataUrl: string;
@@ -11,11 +12,13 @@ type CapturedPhoto = {
 };
 
 type Props = {
-  currentCornerLabel?: string;
+  photos: CapturedPhoto[];
+  setPhotos: React.Dispatch<React.SetStateAction<CapturedPhoto[]>>;
+  currentCornerLabel: string;
+  setCurrentCornerLabel: (label: string) => void;
 };
 
-export default function CameraCapture({ currentCornerLabel }: Props) {
-  const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
+export default function CameraCapture({ photos, setPhotos, currentCornerLabel, setCurrentCornerLabel }: Props) {
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -40,6 +43,7 @@ export default function CameraCapture({ currentCornerLabel }: Props) {
           corner: currentCornerLabel,
         },
       ]);
+      setCurrentCornerLabel(nextPhotoCornerLabel(currentCornerLabel));
     };
     reader.onerror = () => setError("The photo could not be read. Try capturing it again.");
     reader.readAsDataURL(file);
@@ -80,11 +84,12 @@ export default function CameraCapture({ currentCornerLabel }: Props) {
         aria-label="Capture site photo"
       />
 
-      {currentCornerLabel && (
-        <p className="text-xs text-[var(--muted)]">
-          Next photo will be tagged as: <strong>{currentCornerLabel}</strong>
-        </p>
-      )}
+      <label className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
+        <span>Tag this photo as:</span>
+        <select value={currentCornerLabel} onChange={(event) => setCurrentCornerLabel(event.target.value)} className="rounded-lg border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-[var(--ink)]">
+          {PHOTO_CORNER_LABELS.map((label) => <option key={label} value={label}>{label}</option>)}
+        </select>
+      </label>
 
       {error && <p className="notice notice-warn text-sm" role="alert">{error}</p>}
 

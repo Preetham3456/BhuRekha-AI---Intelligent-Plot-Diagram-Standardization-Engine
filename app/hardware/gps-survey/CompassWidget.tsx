@@ -1,69 +1,62 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { calculateCompassHeading, type DeviceOrientationReading } from "@/src/lib/compass";
 
-type OrientationData = {
-  alpha: number | null; // compass heading (0 = north, clockwise)
-  beta: number | null;  // front-back tilt (-180 to 180)
-  gamma: number | null; // left-right tilt (-90 to 90)
-  absolute: boolean;
-  supported: boolean;
-  permissionNeeded: boolean;
+type OrientationState = DeviceOrientationReading & { supported: boolean };
+type PermissionDeviceOrientationEvent = typeof DeviceOrientationEvent & {
+  requestPermission?: () => Promise<"granted" | "denied">;
 };
+type CompassEvent = DeviceOrientationEvent & { webkitCompassHeading?: number };
 
-function formatDeg(val: number | null, label: string) {
-  if (val === null) return { label, value: "—", hint: "" };
-  return { label, value: `${Math.round(val)}°`, hint: "" };
+function formatDeg(value: number | null) {
+  return value === null ? "—" : `${Math.round(value)}°`;
 }
 
-function compassRose(heading: number | null) {
-  if (heading === null) return "—";
-  const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-  const idx = Math.round(((heading % 360) + 360) % 360 / 45) % 8;
-  return dirs[idx];
+function compassRose(degrees: number | null) {
+  return degrees === null ? "—" : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(degrees / 45) % 8];
 }
 
 export default function CompassWidget() {
-  const [orientation, setOrientation] = useState<OrientationData>({
-    alpha: null, beta: null, gamma: null,
-    absolute: false, supported: false, permissionNeeded: false,
-  });
+  const [reading, setReading] = useState<OrientationState>({ alpha: null, beta: null, gamma: null, absolute: false, supported: false });
   const [active, setActive] = useState(false);
-  const [unsupported, setUnsupported] = useState(false);
-  const listenerRef = useRef<((e: DeviceOrientationEvent) => void) | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const listenerRef = useRef<((event: DeviceOrientationEvent) => void) | null>(null);
+
+  const stopListening = () => {
+    if (listenerRef.current) window.removeEventListener("deviceorientation", listenerRef.current, true);
+    listenerRef.current = null;
+    setActive(false);
+  };
 
   const startListening = async () => {
-    if (typeof DeviceOrientationEvent === "undefined") {
-      setUnsupported(true);
-      setOrientation((o) => ({ ...o, supported: false }));
+    setError(null);
+    if (!("DeviceOrientationEvent" in window)) {
+      setError("This browser does not provide a device compass. Try Safari on iPhone or Chrome on Android.");
       return;
     }
-    setUnsupported(false);
-
-    // iOS 13+ requires explicit permission
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const DOE = DeviceOrientationEvent as any;
-    if (typeof DOE.requestPermission === "function") {
+    const OrientationEvent = DeviceOrientationEvent as PermissionDeviceOrientationEvent;
+    if (OrientationEvent.requestPermission) {
       try {
-        const perm = await DOE.requestPermission();
-        if (perm !== "granted") {
-          setOrientation((o) => ({ ...o, permissionNeeded: true }));
+        if (await OrientationEvent.requestPermission() !== "granted") {
+          setError("Compass access was not granted. Allow motion and orientation access in your browser settings.");
           return;
         }
       } catch {
-        setOrientation((o) => ({ ...o, permissionNeeded: true }));
+        setError("Compass access could not be started. Check your browser permissions and try again.");
         return;
       }
     }
 
-    const handler = (e: DeviceOrientationEvent) => {
-      setOrientation({
-        alpha: e.alpha,
-        beta: e.beta,
-        gamma: e.gamma,
-        absolute: e.absolute,
+    const handler = (event: DeviceOrientationEvent) => {
+      const compassEvent = event as CompassEvent;
+      setReading({
+        alpha: event.alpha,
+        beta: event.beta,
+        gamma: event.gamma,
+        absolute: event.absolute,
+        webkitCompassHeading: compassEvent.webkitCompassHeading ?? null,
         supported: true,
-        permissionNeeded: false,
       });
     };
     listenerRef.current = handler;
@@ -71,105 +64,50 @@ export default function CompassWidget() {
     setActive(true);
   };
 
-  const stopListening = () => {
-    if (listenerRef.current) {
-      window.removeEventListener("deviceorientation", listenerRef.current, true);
-      listenerRef.current = null;
-    }
-    setActive(false);
-    setOrientation((o) => ({ ...o, alpha: null, beta: null, gamma: null }));
-  };
+  useEffect(() => () => {
+    if (listenerRef.current) window.removeEventListener("deviceorientation", listenerRef.current, true);
+  }, []);
 
-  useEffect(() => () => stopListening(), []); // cleanup on unmount
-
-  const { alpha, beta, gamma } = orientation;
-  const heading = alpha !== null ? Math.round(((alpha % 360) + 360) % 360) : null;
-
-  // Needle SVG rotation — alpha=0 means phone pointing north
-  const needleRotate = heading ?? 0;
+  const heading = calculateCompassHeading(reading);
+  const direction = compassRose(heading);
 
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--paper)] p-4 space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-semibold text-[var(--ink)]">Compass & Tilt (IMU)</p>
-          <p className="text-xs text-[var(--muted)]">Points phone along a boundary to capture bearing</p>
+          <p className="font-semibold text-[var(--ink)]">Phone compass</p>
+          <p className="text-sm text-[var(--muted)]">Point the top edge of your phone along a boundary.</p>
         </div>
-        {!active ? (
-          <button
-            type="button"
-            onClick={startListening}
-            className="button-secondary min-h-9 px-4 text-sm"
-          >
-            Enable
-          </button>
+        {active ? (
+          <button type="button" onClick={stopListening} className="button-secondary min-h-9 px-4 text-sm">Stop compass</button>
         ) : (
-          <button
-            type="button"
-            onClick={stopListening}
-            className="button-secondary min-h-9 px-4 text-sm"
-          >
-            Disable
-          </button>
+          <button type="button" onClick={startListening} className="button-primary min-h-9 px-4 text-sm">Start compass</button>
         )}
       </div>
 
-      {orientation.permissionNeeded && (
-        <p className="notice notice-warn text-sm">
-          Tap &ldquo;Enable&rdquo; and allow sensor access when iOS prompts you.
-        </p>
-      )}
-      {unsupported && (
-        <p className="notice notice-warn text-sm" role="status">
-          This browser does not provide compass and tilt readings. GPS survey and photo tools remain available.
-        </p>
-      )}
-
-      {active && (
-        <div className="flex flex-wrap items-center gap-6">
-          {/* Compass rose SVG */}
-          <div className="relative flex-shrink-0">
-            <svg width="88" height="88" viewBox="0 0 88 88" aria-label="Compass rose">
-              {/* Outer ring */}
-              <circle cx="44" cy="44" r="41" fill="var(--paper-tint)" stroke="var(--line-strong)" strokeWidth="1.5" />
-              {/* Cardinal labels */}
-              {[{ l: "N", x: 44, y: 11 }, { l: "E", x: 77, y: 46 }, { l: "S", x: 44, y: 81 }, { l: "W", x: 11, y: 46 }].map((d) => (
-                <text key={d.l} x={d.x} y={d.y} textAnchor="middle" dominantBaseline="middle"
-                  fontSize="11" fontWeight="700" fill="var(--muted)">{d.l}</text>
-              ))}
-              {/* Needle */}
-              <g transform={`rotate(${needleRotate} 44 44)`}>
-                {/* North half — red */}
-                <polygon points="44,10 40,44 48,44" fill="#a1332d" />
-                {/* South half — grey */}
-                <polygon points="44,78 40,44 48,44" fill="#cfc8ba" />
-                <circle cx="44" cy="44" r="4" fill="var(--ink)" />
-              </g>
-            </svg>
-          </div>
-
-          {/* Readings */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-            {[
-              formatDeg(heading, "Heading"),
-              { label: "Direction", value: compassRose(heading), hint: "" },
-              formatDeg(beta, "Tilt (pitch)"),
-              formatDeg(gamma, "Lean (roll)"),
-            ].map((r) => (
-              <div key={r.label}>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-0.5">{r.label}</p>
-                <p className="font-mono font-semibold tabular-nums text-[var(--ink)]">{r.value}</p>
-              </div>
-            ))}
-          </div>
+      <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] items-center gap-5">
+        <div className="relative mx-auto flex h-40 w-40 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper-tint)]" aria-label={heading === null ? "Compass bearing unavailable" : `Compass bearing ${Math.round(heading)} degrees ${direction}`}>
+          <span className="absolute top-2 text-xs font-bold text-[var(--ink)]">N</span>
+          <span className="absolute right-3 text-xs text-[var(--muted)]">E</span>
+          <span className="absolute bottom-2 text-xs text-[var(--muted)]">S</span>
+          <span className="absolute left-3 text-xs text-[var(--muted)]">W</span>
+          <div className="h-24 w-1 origin-center rounded-full bg-[var(--forest)] transition-transform duration-200" style={{ transform: `rotate(${heading ?? 0}deg)` }} aria-hidden="true" />
+          <span className="absolute rounded-full bg-[var(--ink)] w-2 h-2" aria-hidden="true" />
         </div>
-      )}
-
-      {active && !orientation.absolute && (
-        <p className="text-xs text-[var(--muted)]">
-          Relative orientation — compass heading may not be true north on this device.
-        </p>
-      )}
+        <div className="space-y-2 text-center sm:text-left">
+          <p className="font-mono text-4xl font-bold tabular-nums text-[var(--ink)]">{formatDeg(heading)}</p>
+          <p className="text-lg font-semibold text-[var(--ink-soft)]">{direction === "—" ? "Bearing unavailable" : direction}</p>
+          <p className="text-sm text-[var(--muted)]">
+            {heading === null
+              ? "Waiting for a calibrated compass heading. Keep the phone flat and allow motion access."
+              : "Keep the phone flat and away from metal or magnetic cases for a steadier reading."}
+          </p>
+          {reading.beta !== null && reading.gamma !== null && (
+            <p className="text-xs text-[var(--muted)]">Tilt: {Math.round(reading.beta)}° · Side tilt: {Math.round(reading.gamma)}°</p>
+          )}
+        </div>
+      </div>
+      {error && <p className="notice notice-warn text-sm" role="alert">{error}</p>}
     </div>
   );
 }

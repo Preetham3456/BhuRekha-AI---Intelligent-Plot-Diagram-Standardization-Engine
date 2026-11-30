@@ -5,6 +5,9 @@ import Link from "next/link";
 import GpsTracker, { type WaypointReading } from "./GpsTracker";
 import CompassWidget from "./CompassWidget";
 import CameraCapture from "./CameraCapture";
+import { PHOTO_CORNER_LABELS } from "@/src/lib/compass";
+
+type CapturedPhoto = { dataUrl: string; name: string; sizeKb: number; timestamp: number; corner?: string };
 
 type SideResult = {
   north: number;
@@ -47,6 +50,8 @@ export default function GpsSurveyPage() {
   const [unit, setUnit] = useState<"m" | "ft">("m");
   const [calc, setCalc] = useState<CalcState>({ status: "idle" });
   const [activeTab, setActiveTab] = useState<"gps" | "compass" | "camera">("gps");
+  const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
+  const [photoCornerLabel, setPhotoCornerLabel] = useState<string>(PHOTO_CORNER_LABELS[0]);
 
   const addWaypoint = (wp: WaypointReading) => {
     setWaypoints((prev) => {
@@ -105,11 +110,6 @@ export default function GpsSurveyPage() {
       setCalc({ status: "error", message: e instanceof Error ? e.message : String(e) });
     }
   };
-
-  const currentCornerLabel =
-    waypoints.length < 4
-      ? ["Start / NW corner", "NE corner", "SE corner", "SW corner"][waypoints.length]
-      : undefined;
 
   const tabs = [
     { id: "gps" as const, label: "GPS Tracker" },
@@ -244,7 +244,7 @@ export default function GpsSurveyPage() {
           {activeTab === "camera" && (
             <section className="workspace-card">
               <h2 className="mb-4">3. Site photos</h2>
-              <CameraCapture currentCornerLabel={currentCornerLabel} />
+              <CameraCapture photos={photos} setPhotos={setPhotos} currentCornerLabel={photoCornerLabel} setCurrentCornerLabel={setPhotoCornerLabel} />
             </section>
           )}
         </div>
