@@ -21,9 +21,9 @@ Uploads accepted by the app are JPG, PNG, and WebP images up to 8 MB. PDF upload
 
 ## Current project status
 
-The hardware and survey tools, privacy page, and tab icon are included in the current GitHub `main` branch. The hardware telemetry migration has been applied to the linked Supabase project and the MAVLink, Wokwi, and NMEA write/read/clear flows have been checked. The production Vercel deployment has **not** yet been updated with this code.
+The hardware and survey tools, privacy page, and tab icon are included in GitHub `main` and deployed to [bhurekha-ai.vercel.app](https://bhurekha-ai.vercel.app). Vercel reported the production deployment as `READY`. The hardware telemetry migration is applied to the linked Supabase project; MAVLink, Wokwi, and NMEA write/read/clear flows passed live checks.
 
-The latest local checks passed: lint, TypeScript, production build, and 147 tests. Main page routes and telemetry APIs also passed HTTP checks. Full visual and click-through browser testing of every page is still incomplete, so this project is not certified bug-free.
+The latest local checks passed: lint, TypeScript, production build, and 147 tests. Main page routes, tab icons, and the production telemetry read endpoints also passed HTTP checks; protected routes redirected to sign-in as expected. Full visual and click-through browser testing of every page is still incomplete, so this project is not certified bug-free.
 
 ## Run locally on Windows
 
