@@ -13,8 +13,17 @@ BhuRekha AI turns plot measurements into consistent listing diagrams. AI can hel
 - Technical-sheet diagrams with CAD-inspired linework, dimensioning, road hatching, and high-resolution exports.
 - Editable DXF exports with CAD layers, dimension arrows, road hatching, title block, corner coordinate schedule, and scale bar. DXFs use local feet coordinates and disclose when geometry is representative or not georeferenced.
 - Optional interactive 3D terrain views from elevation grids, with orbit, zoom, and preset viewpoints. The create page includes clearly labeled synthetic demo terrain; it is illustrative and not survey data. Plots without terrain data remain in 2D.
+- **GPS Boundary Survey** for browser-based corner capture, distance and bearing calculations, and optional handoff to Plot Studio.
+- **Local Boundary Detection** using WebGPU where supported, with a CPU fallback.
+- **Sensor & Telemetry Testing** for Wokwi ESP32, ArduPilot MAVLink, and NMEA 0183 streams. Recent readings are stored by simulator session in Supabase.
 
 Uploads accepted by the app are JPG, PNG, and WebP images up to 8 MB. PDF uploads are not supported in the current UI.
+
+## Current project status
+
+The hardware and survey tools, privacy page, and tab icon are included in the current GitHub `main` branch. The hardware telemetry migration has been applied to the linked Supabase project and the MAVLink, Wokwi, and NMEA write/read/clear flows have been checked. The production Vercel deployment has **not** yet been updated with this code.
+
+The latest local checks passed: lint, TypeScript, production build, and 147 tests. Main page routes and telemetry APIs also passed HTTP checks. Full visual and click-through browser testing of every page is still incomplete, so this project is not certified bug-free.
 
 ## Run locally on Windows
 
@@ -27,7 +36,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Open [https://bhurekha-ai.vercel.app](https://bhurekha-ai.vercel.app.).
+Open [http://localhost:3000](http://localhost:3000) for the local development server.
 
 ### Environment variables
 
@@ -52,7 +61,7 @@ Until the migration and legacy-row assignment are applied, new account-backed da
 
 ### Hardware telemetry setup
 
-Run `supabase/migrations/202611300001_hardware_telemetry.sql` in Supabase SQL Editor before using the hardware simulators. It creates session-scoped telemetry storage and narrowly scoped database functions; the table itself stays inaccessible through the public API. No service-role key is needed by the app. Each simulator session uses a random browser ID as a bearer token, so only share that ID with devices and scripts that should write to that session. The database keeps at most 80 recent readings per session and stream and removes older readings when new data arrives.
+For a new Supabase environment, run `supabase/migrations/202611300001_hardware_telemetry.sql` in Supabase SQL Editor before using the hardware simulators. It creates session-scoped telemetry storage and narrowly scoped database functions; the table itself stays inaccessible through the public API. No service-role key is needed by the app. Each simulator session uses a random browser ID as a bearer token, so only share that ID with devices and scripts that should write to that session. Each stream keeps at most 80 recent readings per session; records older than 30 days are removed when new readings arrive.
 
 ## Main routes
 
@@ -61,6 +70,10 @@ Run `supabase/migrations/202611300001_hardware_telemetry.sql` in Supabase SQL Ed
 - `/create` - signed-in users enter, review, approve, and export their plots.
 - `/plots` - view saved plots and rerender their diagrams; each account sees only its own.
 - `/plots/[id]` - inspect a saved plot and its versions.
+- `/hardware` - open Survey & Field Tools.
+- `/hardware/gps-survey` - capture and calculate plot boundaries with browser GPS.
+- `/hardware/edge-inference` - test local image-based boundary detection.
+- `/hardware/simulator` - test GPS, drone, and sensor telemetry streams.
 - `/ai-test` - temporary AI extraction inspection page for anonymized samples.
 
 ## Project commands
@@ -94,8 +107,8 @@ The most recent saved report is `eval/results/latest-summary.md`. Treat its accu
 - Unknown or unclear fields should stay empty and be flagged for human review.
 - Zone is never inferred.
 - Side lengths without enough angle or coordinate data produce representative geometry, not survey-accurate geometry.
-- Do not upload real sale deeds to a free AI provider unless the document owner has been informed and the provider's data terms are acceptable. Use anonymized or synthetic examples during development.
+- Only upload documents you are authorized to share. For testing, use fictional or anonymized images. Verify AI-extracted measurements against the source before saving or sharing a diagram.
 
-This is a student MVP. Database-backed routes require sign-in, and per-user data separation also depends on the Supabase migration above being applied.
+This is a student MVP. Saved-plot operations require sign-in. New environments must apply the Supabase account-ownership migration and assign any existing plots to the correct account before enabling private libraries.
 
-See [DEMO_PLOTS.md](DEMO_PLOTS.md) for the three selected plot examples and [PHASE_9_STATUS.md](PHASE_9_STATUS.md) for the current polish and deployment status. The app's uploaded-document notice is also available at `/privacy`.
+See [DEMO_PLOTS.md](DEMO_PLOTS.md) for selected plot examples and [PHASE_9_STATUS.md](PHASE_9_STATUS.md) for the historical Phase 9 notes. The app's privacy and data-use notice is also available at `/privacy`.
