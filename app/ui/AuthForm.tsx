@@ -3,12 +3,19 @@
 import { useState } from "react";
 import { createSupabaseBrowserClient } from "../../src/lib/supabase/browser";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+function isExistingAccountError(error: unknown) {
+  if (!error || typeof error !== "object") return false;
+  const authError = error as { code?: unknown; message?: unknown };
+  return authError.code === "user_already_exists" || /already registered|already exists/i.test(String(authError.message ?? ""));
+}
 
 export default function AuthForm({ mode, next }: { mode: "login" | "signup"; next: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [message, setMessage] = useState<{ text: string; isError: boolean; duplicateAccount?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
 
@@ -22,6 +29,14 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
         if (error) throw error;
+        if (data.user && data.user.identities?.length === 0) {
+          setMessage({
+            text: "An account with this email already exists. Please sign in instead.",
+            isError: true,
+            duplicateAccount: true,
+          });
+          return;
+        }
         if (!data.session) {
           setMessage({
             text: "Check your email for the confirmation link. Your plots will be private to your account.",
@@ -36,6 +51,14 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
       router.replace(next.startsWith("/") && !next.startsWith("//") ? next : "/create");
       router.refresh();
     } catch (error) {
+      if (isExistingAccountError(error)) {
+        setMessage({
+          text: "An account with this email already exists. Please sign in instead.",
+          isError: true,
+          duplicateAccount: true,
+        });
+        return;
+      }
       setMessage({
         text: error instanceof Error ? error.message : "Could not complete sign in.",
         isError: true,
@@ -88,9 +111,14 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
         {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
       </button>
       {message && (
-        <p role="status" className={message.isError ? "notice notice-danger text-sm" : "notice notice-ok text-sm"}>
-          {message.text}
-        </p>
+        <div role="status" className={message.isError ? "notice notice-danger text-sm" : "notice notice-ok text-sm"}>
+          <p className="m-0">{message.text}</p>
+          {message.duplicateAccount && (
+            <Link className="mt-2 inline-block font-semibold text-[var(--forest)] underline underline-offset-2" href={`/login?next=${encodeURIComponent(next)}`}>
+              Sign in
+            </Link>
+          )}
+        </div>
       )}
     </form>
   );
