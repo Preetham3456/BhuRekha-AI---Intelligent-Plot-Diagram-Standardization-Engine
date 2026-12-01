@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 export default function AuthForm({ mode, next }: { mode: "login" | "signup"; next: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -52,15 +53,36 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
       </label>
       <label>
         Password
-        <input
-          required
-          minLength={8}
-          type="password"
-          placeholder="Minimum 8 characters"
-          autoComplete={mode === "signup" ? "new-password" : "current-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <span className="password-input-wrap">
+          <input
+            required
+            minLength={8}
+            type={showPassword ? "text" : "password"}
+            placeholder="Minimum 8 characters"
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="button"
+            className="password-toggle"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((visible) => !visible)}
+          >
+            {showPassword ? (
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 3 21 21M10.6 10.6a2 2 0 0 0 2.8 2.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.2 0 8.7 4.1 9.5 6-.3.7-1 1.8-2.1 2.9M6.2 6.2C4.2 7.5 3 9.3 2.5 11c.8 1.9 4.3 6 9.5 6 1.1 0 2.1-.2 3-.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.8" />
+              </svg>
+            )}
+          </button>
+        </span>
       </label>
       <button disabled={busy} className="button-primary">
         {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}

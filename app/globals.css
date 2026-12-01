@@ -704,6 +704,70 @@ input[type="range"] {
   color: #8c2e28;
 }
 
+.contact-success {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border: 1px solid #c3dccb;
+  border-radius: 14px;
+  background: #f1f8f3;
+  padding: 22px 24px;
+}
+
+.contact-success-copy-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.contact-success-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dceee2;
+  color: var(--forest);
+}
+
+.contact-success-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.contact-success-label {
+  margin: 0 0 3px;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.contact-success-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.contact-success-description {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.contact-success-button {
+  min-height: 46px;
+  font-size: 15.5px;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -1442,6 +1506,50 @@ input[type="range"] {
   display: block;
   width: 100%;
   margin-top: 7px;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: block;
+  margin-top: 7px;
+}
+
+.auth-form .password-input-wrap input {
+  margin-top: 0;
+  padding-right: 48px;
+}
+
+.auth-form .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 7px;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.auth-form .password-toggle:hover {
+  background: var(--paper-tint);
+  color: var(--forest);
+}
+
+.auth-form .password-toggle:focus-visible {
+  outline: 2px solid rgb(22 58 46 / 60%);
+  outline-offset: 1px;
+}
+
+.password-toggle svg {
+  width: 21px;
+  height: 21px;
 }
 
 .auth-form button {
