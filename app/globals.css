@@ -751,7 +751,7 @@ input[type="range"] {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display), Georgia, serif;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.3;
 }
