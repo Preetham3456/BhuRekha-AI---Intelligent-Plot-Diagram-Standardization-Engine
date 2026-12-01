@@ -31,6 +31,7 @@ export default function SiteFooter() {
           <h2>Account &amp; Trust</h2>
           <ul>
             <li><Link href="/about">About Us</Link></li>
+            <li><Link href="/contact">Contact Us</Link></li>
             <li><Link href="/login">Sign in</Link></li>
             <li><Link href="/signup">Create an account</Link></li>
             <li><Link href="/privacy">Document privacy</Link></li>

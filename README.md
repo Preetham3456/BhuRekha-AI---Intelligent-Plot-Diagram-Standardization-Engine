@@ -18,6 +18,7 @@ Live app: [bhurekha-ai.vercel.app](https://bhurekha-ai.vercel.app)
 - **GPS Boundary Survey** for browser-based corner capture, distance and bearing calculations, and optional handoff to Plot Studio.
 - **Local Boundary Detection** using WebGPU where supported, with a CPU fallback.
 - **Sensor & Telemetry Testing** for Wokwi ESP32, ArduPilot MAVLink, and NMEA 0183 streams. Recent readings are stored by simulator session in Supabase.
+- A **Contact Us** form that sends support requests to the project inbox.
 
 Uploads accepted by the app are JPG, PNG, and WebP images up to 8 MB. PDF uploads are not supported in the current UI.
 
@@ -42,9 +43,16 @@ GEMINI_MODEL=current-flash-model-id
 GEMINI_FALLBACK_MODEL=optional-fallback-model-id
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+RESEND_API_KEY=your-resend-api-key
+# Optional for testing; set a verified sender for general production use
+CONTACT_FROM_EMAIL="BhuRekha AI <support@your-verified-domain>"
 ```
 
 Keep `.env.local` private. The app uses Supabase Auth cookie sessions and row-level security so each account sees only its own plots.
+
+### Contact form email setup
+
+The Contact Us page sends submissions through Resend to the project support inbox. Set `RESEND_API_KEY` in the production environment. Without `CONTACT_FROM_EMAIL`, the form uses Resend's test sender, which can deliver only to the Resend account owner's address. For general production use, verify a sender domain with Resend and set `CONTACT_FROM_EMAIL`. The form reports success only after Resend accepts the message; it does not save contact submissions in the app database.
 
 ### Supabase account setup (Phase 10)
 
@@ -70,6 +78,7 @@ For a new Supabase environment, run `supabase/migrations/202611300001_hardware_t
 - `/hardware/gps-survey` - capture and calculate plot boundaries with browser GPS.
 - `/hardware/edge-inference` - test local image-based boundary detection.
 - `/hardware/simulator` - test GPS, drone, and sensor telemetry streams.
+- `/contact` - send a support request to the BhuRekha AI inbox.
 - `/ai-test` - temporary AI extraction inspection page for anonymized samples.
 
 ## Project commands

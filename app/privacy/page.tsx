@@ -39,6 +39,13 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-2">
+            <h2 className="font-display text-xl font-semibold text-[var(--ink)]">Contact messages</h2>
+            <p>
+              If you use Contact Us, your name, email address, mobile number, topic, and message are sent to the BhuRekha AI support inbox through our email delivery provider so we can respond. Contact messages are not added to your plot library or stored in the app database.
+            </p>
+          </section>
+
+          <section className="space-y-2">
             <h2 className="font-display text-xl font-semibold text-[var(--ink)]">Review before relying on a diagram</h2>
             <p>
               AI readings can be wrong or incomplete. Check each measurement against its source before saving or sharing a diagram. BhuRekha AI diagrams are for listing presentation and do not replace a legal survey or construction document.

@@ -475,6 +475,10 @@ input[type="range"] {
   padding-top: 18px;
 }
 
+.page-surface.contact-page {
+  padding-top: 24px;
+}
+
 .page-container {
   width: min(1160px, 100%);
   margin: 0 auto;
@@ -1580,6 +1584,9 @@ input[type="range"] {
   }
   .page-surface {
     padding: 24px 16px 48px;
+  }
+  .page-surface.contact-page {
+    padding-top: 16px;
   }
   .home-page {
     padding-top: 10px;

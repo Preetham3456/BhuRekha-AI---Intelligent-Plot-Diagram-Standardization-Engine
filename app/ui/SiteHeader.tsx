@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/plots", label: "Library" },
   { href: "/hardware", label: "Survey Tools" },
   { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact Us" },
   { href: "/privacy", label: "Privacy" },
 ];
 
