@@ -77,11 +77,11 @@ export default function ContactForm() {
         </label>
         <label className="block">
           <span className="field-label mb-1.5 block uppercase">Email address</span>
-          <input className="field-input" name="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+          <input className="field-input" name="email" type="email" autoComplete="email" required maxLength={254} pattern="[^\s@]+@gmail\.com" title="Enter a valid Gmail address, such as name@gmail.com." value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@gmail.com" />
         </label>
         <label className="block">
           <span className="field-label mb-1.5 block uppercase">Mobile number</span>
-          <input className="field-input" name="phone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={30} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 98765 43210" />
+          <input className="field-input" name="phone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={30} pattern="(?:\+91[ .-]?)?[6-9](?:[ .-]?[0-9]){9}" title="Enter a valid 10-digit Indian mobile number, optionally with +91." value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 98765 43210" />
         </label>
       </div>
 

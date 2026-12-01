@@ -2,12 +2,18 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 const DESTINATION = "preetham3456.2006@gmail.com";
+
+function isValidIndianMobile(value: string) {
+  if (!/^\+?[0-9\s().-]+$/.test(value)) return false;
+  const digits = value.replace(/\D/g, "");
+  const nationalNumber = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+  return /^[6-9]\d{9}$/.test(nationalNumber);
+}
+
 const ContactMessage = z.object({
   name: z.string().trim().min(1).max(100),
-  email: z.string().trim().email().max(254),
-  phone: z.string().trim().min(7).max(30).refine(
-    (value) => /^\+?[0-9().\s-]+$/.test(value) && (value.match(/\d/g) ?? []).length >= 7 && (value.match(/\d/g) ?? []).length <= 15,
-  ),
+  email: z.string().trim().email().max(254).refine((value) => value.toLowerCase().endsWith("@gmail.com")),
+  phone: z.string().trim().min(1).max(30).refine(isValidIndianMobile),
   topic: z.enum([
     "Plot Studio or diagrams",
     "AI sketch reading",
@@ -28,6 +34,17 @@ export async function POST(request: Request) {
 
   const parsed = ContactMessage.safeParse(input);
   if (!parsed.success) {
+    const invalidEmail = parsed.error.issues.some((issue) => issue.path[0] === "email");
+    const invalidPhone = parsed.error.issues.some((issue) => issue.path[0] === "phone");
+    if (invalidEmail && invalidPhone) {
+      return NextResponse.json({ ok: false, message: "Enter a valid Gmail address and a valid 10-digit Indian mobile number." }, { status: 400 });
+    }
+    if (invalidEmail) {
+      return NextResponse.json({ ok: false, message: "Enter a valid Gmail address, such as name@gmail.com." }, { status: 400 });
+    }
+    if (invalidPhone) {
+      return NextResponse.json({ ok: false, message: "Enter a valid 10-digit Indian mobile number, optionally with +91." }, { status: 400 });
+    }
     return NextResponse.json({ ok: false, message: "Check your name, email, mobile number, topic, and message, then try again." }, { status: 400 });
   }
 
