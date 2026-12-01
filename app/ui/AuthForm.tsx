@@ -31,7 +31,7 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
         if (error) throw error;
         if (data.user && data.user.identities?.length === 0) {
           setMessage({
-            text: "An account with this email already exists. Please sign in instead.",
+            text: "An account with this email already exists.",
             isError: true,
             duplicateAccount: true,
           });
@@ -53,7 +53,7 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
     } catch (error) {
       if (isExistingAccountError(error)) {
         setMessage({
-          text: "An account with this email already exists. Please sign in instead.",
+          text: "An account with this email already exists.",
           isError: true,
           duplicateAccount: true,
         });
@@ -114,8 +114,8 @@ export default function AuthForm({ mode, next }: { mode: "login" | "signup"; nex
         <div role="status" className={message.isError ? "notice notice-danger text-sm" : "notice notice-ok text-sm"}>
           <p className="m-0">{message.text}</p>
           {message.duplicateAccount && (
-            <Link className="mt-2 inline-block font-semibold text-[var(--forest)] underline underline-offset-2" href={`/login?next=${encodeURIComponent(next)}`}>
-              Sign in
+            <Link className="button-secondary mt-3" href={`/login?next=${encodeURIComponent(next)}`}>
+              Sign in to your account <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
