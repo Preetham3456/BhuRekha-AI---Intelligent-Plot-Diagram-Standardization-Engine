@@ -21,6 +21,8 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
   const isApi = path.startsWith("/api/");
+  // Wokwi devices post telemetry directly to this endpoint without a browser session.
+  const isWokwiTelemetryWebhook = path === "/api/hardware/wokwi-webhook" && request.method === "POST";
   const isPublic =
     path === "/" ||
     path === "/privacy" ||
@@ -28,8 +30,7 @@ export async function proxy(request: NextRequest) {
     path === "/login" ||
     path === "/signup" ||
     path === "/auth/callback" ||
-    path.startsWith("/hardware") ||
-    path.startsWith("/api/hardware/");
+    isWokwiTelemetryWebhook;
 
   if (!user && !isPublic) {
     if (isApi) return NextResponse.json({ ok: false, message: "Sign in to continue." }, { status: 401 });
