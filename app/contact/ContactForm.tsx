@@ -77,7 +77,7 @@ export default function ContactForm() {
         </label>
         <label className="block">
           <span className="field-label mb-1.5 block uppercase">Email address</span>
-          <input className="field-input" name="email" type="email" autoComplete="email" required maxLength={254} pattern="[^\s@]+@gmail\.com" title="Enter a valid Gmail address, such as name@gmail.com." value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@gmail.com" />
+          <input className="field-input" name="email" type="email" autoComplete="email" required maxLength={254} title="Enter a valid email address, such as name@yahoo.com." value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
         </label>
         <label className="block">
           <span className="field-label mb-1.5 block uppercase">Mobile number</span>

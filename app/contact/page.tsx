@@ -20,7 +20,7 @@ export default function ContactPage() {
         <section className="workspace-card p-5 sm:p-8" aria-labelledby="contact-form-title">
           <div className="mb-6 border-b border-[var(--line)] pb-4">
             <h2 id="contact-form-title" className="font-display text-2xl font-bold text-[var(--ink)]">Send a message</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">All fields are required. Use a Gmail address and a valid 10-digit Indian mobile number.</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">All fields are required. Use a valid email address and a 10-digit Indian mobile number.</p>
           </div>
           <ContactForm />
         </section>

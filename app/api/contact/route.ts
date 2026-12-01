@@ -12,7 +12,7 @@ function isValidIndianMobile(value: string) {
 
 const ContactMessage = z.object({
   name: z.string().trim().min(1).max(100),
-  email: z.string().trim().email().max(254).refine((value) => value.toLowerCase().endsWith("@gmail.com")),
+  email: z.string().trim().email().max(254),
   phone: z.string().trim().min(1).max(30).refine(isValidIndianMobile),
   topic: z.enum([
     "Plot Studio or diagrams",
@@ -37,10 +37,10 @@ export async function POST(request: Request) {
     const invalidEmail = parsed.error.issues.some((issue) => issue.path[0] === "email");
     const invalidPhone = parsed.error.issues.some((issue) => issue.path[0] === "phone");
     if (invalidEmail && invalidPhone) {
-      return NextResponse.json({ ok: false, message: "Enter a valid Gmail address and a valid 10-digit Indian mobile number." }, { status: 400 });
+      return NextResponse.json({ ok: false, message: "Enter a valid email address and a valid 10-digit Indian mobile number." }, { status: 400 });
     }
     if (invalidEmail) {
-      return NextResponse.json({ ok: false, message: "Enter a valid Gmail address, such as name@gmail.com." }, { status: 400 });
+      return NextResponse.json({ ok: false, message: "Enter a valid email address, such as name@yahoo.com." }, { status: 400 });
     }
     if (invalidPhone) {
       return NextResponse.json({ ok: false, message: "Enter a valid 10-digit Indian mobile number, optionally with +91." }, { status: 400 });
